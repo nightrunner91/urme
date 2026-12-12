@@ -8,7 +8,7 @@ The product is in Russian for now (the UI dictionary lives in `src/lib/i18n/ru.t
 
 ## Status
 
-Weeks 0-1 of the plan in `PLAN.md`: authentication, database schema, deployment pipeline, the curated catalog, the catalog map with filters and search, place pages, and the attribution page. Visits, wants and public profiles follow.
+Weeks 0-2 of the plan in `PLAN.md`: authentication, database schema, deployment pipeline, the curated catalog, the catalog map with filters and search, place pages, wants, visits with notes, browser-side photo preparation, direct uploads to the Railway bucket, and the visit journal. The attribution page and public profiles follow.
 
 ## Stack
 
@@ -20,7 +20,7 @@ Weeks 0-1 of the plan in `PLAN.md`: authentication, database schema, deployment 
 | Database | PostgreSQL on Railway, Drizzle ORM + migrations |
 | Auth | Better Auth (email + password, Google OAuth when configured) |
 | Map | MapLibre GL JS, OpenFreeMap tiles |
-| Storage | S3-compatible Railway Bucket |
+| Storage | S3-compatible Railway Bucket, presigned browser uploads |
 | Validation | Zod |
 | Tests | Vitest (unit), Playwright later |
 | CI | GitHub Actions |
@@ -57,8 +57,17 @@ Open <http://localhost:3000> and register at `/register`.
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | no | Enables the Google sign-in button |
 | `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET` | production | S3-compatible bucket endpoint and name |
 | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | production | Bucket credentials |
+| `S3_FORCE_PATH_STYLE` | local only | `true` for path-style S3 emulators; Railway needs the default virtual-host style |
 
 Generate a secret with `openssl rand -base64 32`.
+
+To exercise photo uploads locally, run any S3-compatible emulator, create a bucket, point `S3_*` at it and set `S3_FORCE_PATH_STYLE=true`. Without storage the visit form still works and reports that photos are temporarily unavailable.
+
+### Photo uploads
+
+The browser re-encodes each photo through a canvas: the longest side is capped at 1600 px, JPEG quality is 0.85, and EXIF (including GPS) never leaves the device. `POST /api/uploads` returns a presigned PUT URL under `uploads/<user id>/`; the browser uploads the file, then `POST /api/photos` verifies the object's owner prefix, size (10 MB), content type and the owning visit before writing the row.
+
+Railway Buckets are private and browser uploads need CORS. In the bucket's Settings, under **Browser access (CORS)**, allow the app origin (`https://<service>.up.railway.app` in production, `http://localhost:3002` locally) with the default `PUT`, `GET`, `HEAD`, `POST` methods. Each environment has its own bucket and its own rules.
 
 ## Scripts
 

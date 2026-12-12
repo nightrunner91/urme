@@ -7,10 +7,18 @@ import { and, asc, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
+import { VisitComposer } from "@/components/place/visit-composer";
+import { VisitJournal } from "@/components/place/visit-journal";
 import { db } from "@/db";
 import { photos, places } from "@/db/schema";
+import { toggleWantAction } from "@/lib/actions/visits";
 import { t } from "@/lib/i18n";
+import { getPlaceMarks, listPlaceVisits } from "@/lib/places/marks";
+import type { VisitWithPhotos } from "@/lib/places/marks";
+import { derivePlaceStatus } from "@/lib/places/status";
+import type { PlaceMarks } from "@/lib/places/status";
 import { getSession } from "@/lib/session";
+import { isStorageConfigured } from "@/lib/storage";
 
 const idSchema = z.string().uuid();
 
@@ -29,6 +37,8 @@ async function loadPlace(id: string) {
     return null;
   }
 
+  // Only curated photos belong on the public place page; user uploads stay in
+  // the author's journal.
   const placePhotos = await db
     .select({
       id: photos.id,
@@ -39,7 +49,7 @@ async function loadPlace(id: string) {
       sourceUrl: photos.sourceUrl,
     })
     .from(photos)
-    .where(eq(photos.placeId, place.id))
+    .where(and(eq(photos.placeId, place.id), isNull(photos.userId)))
     .orderBy(asc(photos.createdAt));
 
   return { place, photos: placePhotos };
@@ -72,6 +82,16 @@ export default async function PlacePage({ params }: PageProps<"/places/[id]">) {
   }
 
   const { place, photos: placePhotos } = data;
+  const userId = session?.user?.id ?? null;
+  const [marks, visits]: [PlaceMarks, VisitWithPhotos[]] = userId
+    ? await Promise.all([
+        getPlaceMarks(userId, place.id),
+        listPlaceVisits(userId, place.id),
+      ])
+    : [{ hasVisits: false, hasWant: false }, []];
+  const status = derivePlaceStatus(marks);
+  const hasWant = marks.hasWant;
+
   const title = place.nameRu ?? place.name;
   const cover = placePhotos[0];
   const extraPhotos = placePhotos.slice(1, 4);
@@ -216,22 +236,50 @@ export default async function PlacePage({ params }: PageProps<"/places/[id]">) {
         </dl>
       </section>
 
-      <section className="grid gap-2 rounded-xl border border-border/60 bg-card p-4">
-        {session?.user ? (
-          <p className="text-sm text-muted-foreground">{t.place.marksSoon}</p>
-        ) : (
-          <>
-            <p className="text-sm text-muted-foreground">
-              {t.place.loginToMark}
-            </p>
-            <div>
-              <Button asChild size="sm">
-                <Link href="/login">{t.nav.login}</Link>
-              </Button>
+      {session?.user && userId ? (
+        <>
+          <section className="grid gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/60 bg-card p-4">
+              <div>
+                <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                  {t.visits.statusLabel}
+                </p>
+                <p className="font-heading text-sm font-semibold">
+                  {t.status[status]}
+                </p>
+              </div>
+
+              <form action={toggleWantAction}>
+                <input type="hidden" name="placeId" value={place.id} />
+                <input
+                  type="hidden"
+                  name="want"
+                  value={hasWant ? "0" : "1"}
+                />
+                <Button type="submit" variant="outline" size="sm">
+                  {hasWant ? t.visits.wantRemove : t.visits.wantAdd}
+                </Button>
+              </form>
             </div>
-          </>
-        )}
-      </section>
+          </section>
+
+          <VisitComposer
+            placeId={place.id}
+            storageEnabled={isStorageConfigured()}
+          />
+
+          <VisitJournal visits={visits} />
+        </>
+      ) : (
+        <section className="grid gap-2 rounded-xl border border-border/60 bg-card p-4">
+          <p className="text-sm text-muted-foreground">{t.place.loginToMark}</p>
+          <div>
+            <Button asChild size="sm">
+              <Link href="/login">{t.nav.login}</Link>
+            </Button>
+          </div>
+        </section>
+      )}
     </article>
   );
 }
