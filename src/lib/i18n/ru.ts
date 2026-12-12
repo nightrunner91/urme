@@ -137,6 +137,7 @@ export const ru = {
     appName: "Urme",
     loading: "Загрузка…",
     error: "Что-то пошло не так. Попробуйте ещё раз.",
+    fileLink: "Файл",
   },
   validation: {
     email: "Введите корректный email.",

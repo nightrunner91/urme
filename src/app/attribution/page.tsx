@@ -72,7 +72,7 @@ export default async function AttributionPage() {
                     rel="noreferrer noopener"
                     className="mt-1 inline-block text-xs underline underline-offset-2 hover:text-foreground"
                   >
-                    Wikimedia Commons
+                    {t.common.fileLink}
                   </a>
                 ) : null}
               </li>

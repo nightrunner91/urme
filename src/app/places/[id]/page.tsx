@@ -128,7 +128,7 @@ export default async function PlacePage({ params }: PageProps<"/places/[id]">) {
                   target="_blank"
                   className="underline underline-offset-2 hover:text-foreground"
                 >
-                  Wikimedia Commons
+                  {t.common.fileLink}
                 </a>
               </>
             ) : null}
