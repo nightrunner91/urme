@@ -77,7 +77,7 @@ Photos and texts are never taken from visit.chisinau.md; see `CONTENT_POLICY.md`
 
 ## Deployment
 
-Railway hosts the Next.js service and the PostgreSQL plugin. Pushes to `main` deploy; `railway.json` runs `npm run db:migrate` before the new release starts. GitHub Actions runs lint, typecheck, unit tests, a production build, and applies migrations against a throwaway Postgres.
+Railway hosts the Next.js service and the PostgreSQL plugin. Pushes to `main` deploy automatically; the service is configured with the pre-deploy command `npm run db:migrate`, so migrations run before each release. GitHub Actions runs lint, typecheck, unit tests, a production build, and applies migrations against a throwaway Postgres.
 
 ## Repository layout
 
