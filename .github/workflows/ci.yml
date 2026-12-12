@@ -15,7 +15,8 @@ jobs:
     env:
       DATABASE_URL: postgres://urme:urme@localhost:5432/urme
       BETTER_AUTH_SECRET: ci-only-secret-ci-only-secret-0000
-      BETTER_AUTH_URL: http://localhost:3000
+      BETTER_AUTH_URL: http://localhost:3002
+      NEXT_PUBLIC_APP_URL: http://localhost:3002
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -55,3 +56,86 @@ jobs:
       - run: npm ci
       - run: npm run db:migrate
       - run: npm run db:seed:catalog:local
+
+  e2e:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: urme
+          POSTGRES_PASSWORD: urme
+          POSTGRES_DB: urme
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U urme"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://urme:urme@localhost:5432/urme
+      BETTER_AUTH_SECRET: ci-only-secret-ci-only-secret-0000
+      BETTER_AUTH_URL: http://localhost:3002
+      NEXT_PUBLIC_APP_URL: http://localhost:3002
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run db:migrate
+      - run: npm run db:seed:catalog:local
+      - run: npm run db:seed:demo
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
+  lighthouse:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: urme
+          POSTGRES_PASSWORD: urme
+          POSTGRES_DB: urme
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U urme"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://urme:urme@localhost:5432/urme
+      BETTER_AUTH_SECRET: ci-only-secret-ci-only-secret-0000
+      BETTER_AUTH_URL: http://localhost:3002
+      NEXT_PUBLIC_APP_URL: http://localhost:3002
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo "CHROME_PATH=$(node -e 'console.log(require("playwright").chromium.executablePath())')" >> "$GITHUB_ENV"
+      - run: npm run db:migrate
+      - run: npm run db:seed:catalog:local
+      - run: npm run db:seed:demo
+      - run: npm run build
+      - run: npm run lighthouse
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-report
+          path: .lighthouseci/
+          retention-days: 7

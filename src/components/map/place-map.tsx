@@ -283,11 +283,12 @@ export function PlaceMap({
     >
       <div
         ref={containerRef}
+        role="region"
         className={cn("w-full bg-muted", className)}
         aria-label={ariaLabel}
       />
       {!ready ? (
-        <div className="pointer-events-none absolute inset-0 grid place-items-center bg-muted/70 text-sm text-muted-foreground">
+        <div className="pointer-events-none absolute inset-0 grid place-items-center bg-background/85 text-sm text-foreground">
           {t.map.loading}
         </div>
       ) : null}

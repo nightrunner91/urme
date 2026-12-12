@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -p 3002",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -12,9 +12,13 @@
     "db:migrate": "tsx --env-file-if-exists=.env.local scripts/migrate.ts",
     "db:seed:catalog": "tsx --env-file-if-exists=.env.local scripts/seed-catalog.ts",
     "db:seed:catalog:local": "tsx --env-file-if-exists=.env.local scripts/seed-catalog.ts --skip-photos",
+    "db:seed:demo": "tsx --env-file-if-exists=.env.local scripts/seed-demo.ts",
     "db:studio": "drizzle-kit studio",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "lighthouse": "lhci autorun",
     "typecheck": "next typegen && tsc --noEmit",
     "typegen": "next typegen",
     "predev": "node scripts/copy-maplibre-worker.mjs",
@@ -23,6 +27,7 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1189.0",
     "@aws-sdk/s3-request-presigner": "^3.1189.0",
+    "@sentry/nextjs": "^11.27.0",
     "better-auth": "^1.7.30",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
@@ -40,6 +45,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@lhci/cli": "^0.15.1",
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/geojson": "^7946.0.16",
     "@types/node": "^26.6.12",

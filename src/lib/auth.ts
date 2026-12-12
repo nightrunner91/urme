@@ -11,7 +11,7 @@ const isGoogleEnabled = Boolean(googleClientId && googleClientSecret);
 
 export const auth = betterAuth({
   appName: "Urme",
-  baseURL: process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
+  baseURL: process.env.BETTER_AUTH_URL ?? "http://localhost:3002",
   secret: process.env.BETTER_AUTH_SECRET,
   database: drizzleAdapter(db, {
     provider: "pg",
