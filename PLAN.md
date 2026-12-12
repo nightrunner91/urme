@@ -117,7 +117,7 @@ Job stories:
 | БД | Postgres на Railway + Drizzle | один проект, типобезопасные миграции |
 | Auth | Better Auth (email+пароль без подтверждения, Google OAuth) | self-hosted, без почтового сервиса в MVP |
 | Карта | MapLibre GL + OpenFreeMap | бесплатные тайлы без ключа |
-| Хранилище | Cloudflare R2, presigned PUT | фото напрямую, без прокси через сервер |
+| Хранилище | Railway Bucket (S3), presigned PUT | фото напрямую, без отдельного аккаунта |
 | Валидация | Zod | одна схема для API и форм |
 | Данные | Server Components + server actions, URL search params для фильтров | TanStack Query не нужен |
 | Тесты | Vitest + Playwright | unit + e2e |
@@ -145,6 +145,9 @@ places(
   lng double precision not null,
   address text,
   description text,
+  slug text unique,                          -- стабильный ключ каталога для сида
+  opening_hours text,                       -- если есть в источнике
+  website text,                             -- если есть в источнике
   source text,                              -- wikidata | wikipedia | osm | commons | own
   source_url text,
   license text,                             -- для внешних данных и фото каталога
@@ -177,6 +180,8 @@ photos(
   width int not null,
   height int not null,
   attribution text,                          -- NOT NULL для внешних файлов
+  license text,                              -- лицензия файла
+  source_url text,                           -- страница файла в Commons
   created_at
 )
 ```
@@ -209,6 +214,7 @@ API:
 | `POST /api/uploads` | presigned URL для R2 |
 | `POST /api/photos` | подтверждение метаданных после загрузки |
 | `GET /api/me/stats` | статистика |
+| `GET /media/[...key]` | фото из бакета; bucket приватный, отдача через сервер |
 
 Мутации из форм идут server actions. Route handlers остаются для карты, загрузки и статистики.
 
@@ -274,8 +280,8 @@ API:
 1. Домен `urme.md` и ники: Telegram, GitHub, Instagram. Решение: отложено, стартуем на railway.app.
 2. ~~Аккаунты в Google OAuth~~ — решено: проект `Urme` в Cloud Console владельца, OAuth client `Urme web`; redirect URI локально `localhost:3002` и прод-домен Railway.
 3. Сброс пароля: почтового сервиса нет, решается вручную через SQL. Добавить Resend, если появится жалоба.
-4. R2-бакет и ключи: создать до недели 2. Пока не начато.
-5. Финальный список 25–30 мест каталога: утвердить до недели 1.
+4. ~~R2-бакет и ключи~~ — решено: Railway Bucket `urme-media` (S3-совместимый, регион ams) в проекте `urme`; сервис получает `S3_*` через variable references. R2 не используем.
+5. Каталог: первая версия из 27 мест лежит в `content/catalog/`. Состав можно менять — сид идемпотентен по `slug`, достаточно добавить или удалить JSON-файл.
 
 ---
 
@@ -310,6 +316,8 @@ API:
 
 ## 16. Журнал решений
 
+**2026-12-12, неделя 1.** Каталог собран из Wikidata и Wikimedia Commons: 27 мест, файлы в `content/catalog/`, сид идемпотентен и запускается в pre-deploy Railway. Фото хранятся в Railway Bucket (приватный, отдаётся через `/media/[...key]`), а не в Cloudflare R2: меньше сервисов, тот же S3-API. Карта — MapLibre GL + OpenFreeMap, фильтры и поиск ходят в `/api/places`, фильтры дублируются в URL.
+
 **2026-12-12, поворот.** Отказ от плана v1 (импорт 87 объектов из WP API, матчинг с OSM, многопользовательская социальная часть). Причины и итог:
 
 - WP API отдаёт только заголовки и категории, без адресов, часов и координат. План «80 карточек за день» был невыполним.
@@ -317,5 +325,5 @@ API:
 - Пользователь добавляет места сам через форму; своё место видно только в его профиле.
 - Регистрация открытая. Публичный профиль с тумблером, вся витрина из данных пользователя.
 - Убраны: списки, планировщик, Telegram-дайджест, фоновые задачи, TanStack Query, Vercel, Neon.
-- Хостинг: Railway целиком. Фото: свои, ресайз в браузере, R2.
+- Хостинг: Railway целиком. Фото: свои, ресайз в браузере, Railway Bucket.
 - Интерфейс только русский, строки в одном словаре, заготовка под RO/EN.

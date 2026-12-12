@@ -128,3 +128,15 @@
     @apply font-sans;
   }
 }
+
+.maplibregl-popup-content {
+  @apply rounded-xl border border-border/70 bg-background p-3 shadow-lg;
+}
+
+.maplibregl-popup-close-button {
+  @apply right-1 top-1 size-6 rounded-md text-muted-foreground hover:bg-muted;
+}
+
+.maplibregl-ctrl-attrib {
+  @apply text-[10px];
+}

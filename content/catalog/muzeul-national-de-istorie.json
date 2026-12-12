@@ -1,0 +1,18 @@
+{
+  "slug": "muzeul-national-de-istorie",
+  "name": "Muzeul Național de Istorie a Moldovei",
+  "category": "museum",
+  "lat": 47.0225,
+  "lng": 28.8278,
+  "description": "Музей открылся в 1983 году в здании бывшей первой кишинёвской мужской гимназии. Экспозиция делится на разделы археологии, средневековой истории, Бессарабии, современной истории и кладов. Собрание насчитывает около 300 тысяч предметов, а перед входом стоит памятник Капитолийской волчице.",
+  "source": "wikidata",
+  "sourceUrl": "https://www.wikidata.org/wiki/Q12736098",
+  "license": "CC0",
+  "photo": {
+    "commonsFile": "File:Museum of History (AP4L0086 1PS) (28922487610).jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Museum_of_History_(AP4L0086_1PS)_(28922487610).jpg",
+    "author": "Alexandru Panoiu from Bucharest, Romania",
+    "license": "CC BY 2.0"
+  },
+  "nameRu": "Национальный музей истории Молдовы"
+}

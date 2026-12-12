@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Inter_Tight } from "next/font/google";
+import Link from "next/link";
+import "maplibre-gl/dist/maplibre-gl.css";
 
 import { SiteHeader } from "@/components/site-header";
 import { t } from "@/lib/i18n";
@@ -35,8 +37,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <footer className="border-t border-border/60">
           <div className="mx-auto flex w-full max-w-5xl flex-col gap-1 px-4 py-6 text-xs text-muted-foreground">
             <span>{t.meta.title}</span>
-            <span>
-              © {new Date().getFullYear()} {t.common.appName}
+            <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span>
+                © {new Date().getFullYear()} {t.common.appName}
+              </span>
+              <Link href="/attribution" className="hover:text-foreground">
+                {t.footer.attribution}
+              </Link>
             </span>
           </div>
         </footer>

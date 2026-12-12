@@ -1,0 +1,19 @@
+{
+  "slug": "parcul-stefan-cel-mare",
+  "name": "Grădina Publică „Ștefan cel Mare”",
+  "category": "park",
+  "lat": 47.025,
+  "lng": 28.828,
+  "description": "Один из старейших парков Бессарабии: аллеи разбили в 1818 году под руководством землеустроителя Богдана Эйтнера. Чугунную ограду изготовили на одесском заводе и привезли в Кишинёв в 1863 году. Сегодня в парке семь гектаров зелени, четыре фонтана, Аллея Классиков и бюст Пушкина работы Опекушина.",
+  "source": "wikidata",
+  "sourceUrl": "https://www.wikidata.org/wiki/Q8082598",
+  "license": "CC0",
+  "photo": {
+    "commonsFile": "File:Chisinau Stefan cel Mare park fountain.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chisinau_Stefan_cel_Mare_park_fountain.jpg",
+    "author": "Myrabella",
+    "license": "CC BY-SA 3.0"
+  },
+  "nameRu": "Парк «Штефан чел Маре»",
+  "address": "Bd. Ștefan cel Mare și Sfânt"
+}

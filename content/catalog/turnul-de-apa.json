@@ -1,0 +1,18 @@
+{
+  "slug": "turnul-de-apa",
+  "name": "Turnul de apă",
+  "category": "museum",
+  "lat": 47.01930556,
+  "lng": 28.82222222,
+  "description": "Водонапорная башня конца XIX века положила начало городскому водопроводу. Её построили по проекту архитектора Александра Бернардацци из местного ракушечника; толщина стен у основания достигает двух метров. Сегодня в башне работает Музей истории Кишинёва.",
+  "source": "wikidata",
+  "sourceUrl": "https://www.wikidata.org/wiki/Q2501338",
+  "license": "CC0",
+  "photo": {
+    "commonsFile": "File:Moldova-chisineu-city-museum.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Moldova-chisineu-city-museum.jpg",
+    "author": "andrez1",
+    "license": "CC BY-SA 3.0"
+  },
+  "nameRu": "Водонапорная башня"
+}

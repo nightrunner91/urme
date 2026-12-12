@@ -8,7 +8,7 @@ The product is in Russian for now (the UI dictionary lives in `src/lib/i18n/ru.t
 
 ## Status
 
-Week 0 of the plan in `PLAN.md`: authentication, database schema, and the deployment pipeline. The catalog, map, visits and public profiles follow.
+Weeks 0-1 of the plan in `PLAN.md`: authentication, database schema, deployment pipeline, the curated catalog, the catalog map with filters and search, place pages, and the attribution page. Visits, wants and public profiles follow.
 
 ## Stack
 
@@ -19,6 +19,8 @@ Week 0 of the plan in `PLAN.md`: authentication, database schema, and the deploy
 | UI | Tailwind CSS 4, shadcn/ui, Lucide |
 | Database | PostgreSQL on Railway, Drizzle ORM + migrations |
 | Auth | Better Auth (email + password, Google OAuth when configured) |
+| Map | MapLibre GL JS, OpenFreeMap tiles |
+| Storage | S3-compatible Railway Bucket |
 | Validation | Zod |
 | Tests | Vitest (unit), Playwright later |
 | CI | GitHub Actions |
@@ -37,10 +39,13 @@ docker run -d --name urme_db \
   -e POSTGRES_USER=urme -e POSTGRES_PASSWORD=urme -e POSTGRES_DB=urme \
   -p 5434:5432 postgres:17-alpine
 npm run db:migrate
+npm run db:seed:catalog:local   # catalog without photos
 npm run dev
 ```
 
 Open <http://localhost:3000> and register at `/register`.
+
+`db:seed:catalog:local` skips the photo upload, so local cards show placeholders. On Railway the same seed runs with storage credentials and uploads the Commons photos into the bucket.
 
 ### Environment variables
 
@@ -50,6 +55,8 @@ Open <http://localhost:3000> and register at `/register`.
 | `BETTER_AUTH_SECRET` | yes | Session signing secret (`openssl rand -base64 32`) |
 | `BETTER_AUTH_URL` | yes in production | Public origin of the app |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | no | Enables the Google sign-in button |
+| `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET` | production | S3-compatible bucket endpoint and name |
+| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | production | Bucket credentials |
 
 Generate a secret with `openssl rand -base64 32`.
 
@@ -65,6 +72,8 @@ Generate a secret with `openssl rand -base64 32`.
 | `npm test` | Vitest unit tests |
 | `npm run db:generate` | Generate a Drizzle migration from the schema |
 | `npm run db:migrate` | Apply pending migrations |
+| `npm run db:seed:catalog` | Upsert the catalog and upload its photos to storage |
+| `npm run db:seed:catalog:local` | Same, without photos (local UI work) |
 | `npm run db:studio` | Drizzle Studio |
 
 Schema changes go through migrations only: edit `src/db/schema.ts`, run `npm run db:generate`, commit the generated SQL, then `npm run db:migrate`. Railway runs the same command as a pre-deploy step.
@@ -73,19 +82,22 @@ Schema changes go through migrations only: edit `src/db/schema.ts`, run `npm run
 
 The curated catalog is built from Wikidata (CC0), OpenStreetMap (ODbL, © OpenStreetMap contributors), and Wikimedia Commons photos with per-file attribution. Descriptions are written in-house from verifiable facts.
 
-Photos and texts are never taken from visit.chisinau.md; see `CONTENT_POLICY.md`. The public `/attribution` page lists every external source and author and is updated in the same commit as the data. User-uploaded photos belong to their authors.
+Catalog entries live in `content/catalog/*.json`. Each file carries the place, the source URL, the licence, and the Commons photo with its author and licence. The seed validates the file, checks the Commons licence again, uploads the 1600 px thumbnail to the bucket, and records the attribution in `photos`.
+
+Photos and texts are never taken from visit.chisinau.md; see `CONTENT_POLICY.md`. The public `/attribution` page lists every external source and author. User-uploaded photos belong to their authors.
 
 ## Deployment
 
-Railway hosts the Next.js service and the PostgreSQL plugin. Pushes to `main` deploy automatically; the service is configured with the pre-deploy command `npm run db:migrate`, so migrations run before each release. GitHub Actions runs lint, typecheck, unit tests, a production build, and applies migrations against a throwaway Postgres.
+Railway hosts the Next.js service, the PostgreSQL plugin, and the `urme-media` storage bucket. Pushes to `main` deploy automatically; the pre-deploy command runs `npm run db:migrate && npm run db:seed:catalog`, so migrations and the idempotent catalog seed run before each release. Bucket credentials reach the service through `${{urme-media.ENDPOINT}}`-style variable references, not committed secrets. GitHub Actions runs lint, typecheck, unit tests, a production build, and applies migrations plus a photo-less catalog seed against a throwaway Postgres.
 
 ## Repository layout
 
 ```
 src/app          routes (App Router)
-src/components   UI components (shadcn/ui in components/ui)
+src/components   UI components (shadcn/ui, map explorer)
 src/db           Drizzle schema and client
-src/lib          auth, i18n, validation, domain helpers
+src/lib          auth, i18n, catalog, storage, validation
+content/catalog  curated places, one JSON file per place
 drizzle          generated SQL migrations
-scripts          migration runner
+scripts          migration and catalog seed runners
 ```

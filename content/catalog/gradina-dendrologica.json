@@ -1,0 +1,20 @@
+{
+  "slug": "gradina-dendrologica",
+  "name": "Grădina Dendrologică din Chișinău",
+  "category": "park",
+  "lat": 47.033405,
+  "lng": 28.807665,
+  "description": "Дендрологический сад на Ботанике заложен в 1973 году. Здесь собраны коллекции деревьев и кустарников из разных климатических зон, а аллеи ведут к пруду. Парк числится памятником истории и искусства Молдовы.",
+  "source": "wikidata",
+  "sourceUrl": "https://www.wikidata.org/wiki/Q28937919",
+  "license": "CC0",
+  "photo": {
+    "commonsFile": "File:Dendrarium Chisinau (3).jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dendrarium_Chisinau_(3).jpg",
+    "author": "Alex Prodan md",
+    "license": "CC BY-SA 4.0"
+  },
+  "nameRu": "Кишинёвский дендрологический сад",
+  "address": "str. George Enescu 5",
+  "website": "https://dendrariu.md/"
+}

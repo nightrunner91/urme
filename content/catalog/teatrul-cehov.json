@@ -1,0 +1,18 @@
+{
+  "slug": "teatrul-cehov",
+  "name": "Teatrul Național Dramatic Rus „Anton Cehov”",
+  "category": "theater",
+  "lat": 47.02477,
+  "lng": 28.83749,
+  "description": "Театр основан в Тирасполе в 1934 году и с 1940-х работает в Кишинёве. Его домом стало здание бывшей хоральной синагоги, реконструированное в 1966 году. В репертуаре — русская и зарубежная классика, современная драматургия и спектакли для детей.",
+  "source": "wikidata",
+  "sourceUrl": "https://www.wikidata.org/wiki/Q4146926",
+  "license": "CC0",
+  "photo": {
+    "commonsFile": "File:Государственный русский драматический театр им. А. П. Чехова.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:%D0%93%D0%BE%D1%81%D1%83%D0%B4%D0%B0%D1%80%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9_%D1%80%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9_%D0%B4%D1%80%D0%B0%D0%BC%D0%B0%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9_%D1%82%D0%B5%D0%B0%D1%82%D1%80_%D0%B8%D0%BC._%D0%90._%D0%9F._%D0%A7%D0%B5%D1%85%D0%BE%D0%B2%D0%B0.jpg",
+    "author": "LukasNen",
+    "license": "CC BY-SA 4.0"
+  },
+  "nameRu": "Государственный русский драматический театр имени А. П. Чехова"
+}

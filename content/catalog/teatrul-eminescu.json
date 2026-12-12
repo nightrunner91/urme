@@ -1,0 +1,18 @@
+{
+  "slug": "teatrul-eminescu",
+  "name": "Teatrul Național „Mihai Eminescu”",
+  "category": "theater",
+  "lat": 47.021729,
+  "lng": 28.836193,
+  "description": "Первый постоянный румыноязычный театр Бессарабии открылся 10 октября 1920 года. Имя Михая Эминеску ему присвоили в 1988 году, а в 1994-м театр получил статус национального. Сегодня на его сцене идут драматические спектакли молдавских и зарубежных авторов.",
+  "source": "wikidata",
+  "sourceUrl": "https://www.wikidata.org/wiki/Q20431928",
+  "license": "CC0",
+  "photo": {
+    "commonsFile": "File:Teatro Nacional Mihai Eminescu, Chisináu, Moldavia, 2023-11-03, DD 18.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Teatro_Nacional_Mihai_Eminescu,_Chisin%C3%A1u,_Moldavia,_2023-11-03,_DD_18.jpg",
+    "author": "Diego Delso",
+    "license": "CC BY-SA 4.0"
+  },
+  "nameRu": "Национальный театр имени Михая Эминеску"
+}

@@ -1,0 +1,18 @@
+{
+  "slug": "catedrala-nasterea-domnului",
+  "name": "Catedrala Mitropolitană „Nașterea Domnului”",
+  "category": "church",
+  "lat": 47.026055,
+  "lng": 28.834528,
+  "description": "Собор построен в 1830-х годах и освящён в 1836-м; авторство проекта приписывают архитектору Аврааму Мельникову. Колокольня стоит отдельно от храма, а вместе они образуют главный ансамбль площади. В советское время собор закрывали, но в конце 1980-х вернули церкви.",
+  "source": "wikidata",
+  "sourceUrl": "https://www.wikidata.org/wiki/Q5813126",
+  "license": "CC0",
+  "photo": {
+    "commonsFile": "File:Ansamblul Catedralei „Nașterea Domnului” 8.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ansamblul_Catedralei_%E2%80%9ENa%C8%99terea_Domnului%E2%80%9D_8.jpg",
+    "author": "Pelin Oleg",
+    "license": "CC BY-SA 4.0"
+  },
+  "nameRu": "Кафедральный собор Рождества Христова"
+}

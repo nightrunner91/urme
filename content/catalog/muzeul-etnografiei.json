@@ -1,0 +1,19 @@
+{
+  "slug": "muzeul-etnografiei",
+  "name": "Muzeul Național de Etnografie și Istorie Naturală",
+  "category": "museum",
+  "lat": 47.0234,
+  "lng": 28.8201,
+  "description": "Старейший действующий музей страны: он вырос из коллекции первой сельскохозяйственной выставки Бессарабии и был основан в 1889 году. С 1905 года музей занимает здание, построенное по проекту архитектора Владимира Цыганко. Экспозиция соединяет природу и культуру края — от геологии до традиционных ремёсел.",
+  "source": "wikidata",
+  "sourceUrl": "https://www.wikidata.org/wiki/Q1968696",
+  "license": "CC0",
+  "photo": {
+    "commonsFile": "File:Museo nacional de etnografía e historia natural, Chisináu, Moldavia, 2023-11-03, DD 57.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Museo_nacional_de_etnograf%C3%ADa_e_historia_natural,_Chisin%C3%A1u,_Moldavia,_2023-11-03,_DD_57.jpg",
+    "author": "Diego Delso",
+    "license": "CC BY-SA 4.0"
+  },
+  "nameRu": "Национальный музей этнографии и естественной истории",
+  "website": "https://www.muzeu.md/"
+}

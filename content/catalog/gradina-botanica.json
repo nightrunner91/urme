@@ -1,0 +1,18 @@
+{
+  "slug": "gradina-botanica",
+  "name": "Grădina Botanică a Academiei de Științe",
+  "category": "park",
+  "lat": 46.97583,
+  "lng": 28.88333,
+  "description": "Ботанический сад основан в октябре 1950 года при Академии наук. В 1973 году начали разбивать новую территорию в секторе Ботаника, где сад находится сегодня. Коллекция насчитывает около 10 тысяч видов, форм и сортов растений, а площадь превышает 100 гектаров.",
+  "source": "wikidata",
+  "sourceUrl": "https://www.wikidata.org/wiki/Q1970380",
+  "license": "CC0",
+  "photo": {
+    "commonsFile": "File:Botanicheskii sad kishinev 01.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Botanicheskii_sad_kishinev_01.jpg",
+    "author": "User:Zserghei",
+    "license": "Public domain"
+  },
+  "nameRu": "Ботанический сад Академии наук Молдовы"
+}

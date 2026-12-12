@@ -1,0 +1,18 @@
+{
+  "slug": "muzeul-national-de-arta",
+  "name": "Muzeul Național de Artă al Moldovei",
+  "category": "museum",
+  "lat": 47.0218,
+  "lng": 28.83,
+  "description": "Музей занимает дом Херца в центре Кишинёва. Коллекция охватывает период от Средних веков до наших дней и включает около 33 тысяч произведений. Постоянные экспозиции показывают молдавское, русское, европейское и восточное искусство, в том числе работы Айвазовского, Репина и Шишкина.",
+  "source": "wikidata",
+  "sourceUrl": "https://www.wikidata.org/wiki/Q6974468",
+  "license": "CC0",
+  "photo": {
+    "commonsFile": "File:Hertza House in Chisinau, Moldova (48160397397).jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hertza_House_in_Chisinau,_Moldova_(48160397397).jpg",
+    "author": "Photobank MD from Chisinau, Moldova",
+    "license": "CC0"
+  },
+  "nameRu": "Национальный музей изобразительного искусства Молдовы"
+}

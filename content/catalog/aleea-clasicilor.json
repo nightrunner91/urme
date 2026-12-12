@@ -1,0 +1,18 @@
+{
+  "slug": "aleea-clasicilor",
+  "name": "Aleea Clasicilor",
+  "category": "monument",
+  "lat": 47.02562,
+  "lng": 28.82741,
+  "description": "Аллея Классиков появилась в парке Штефана Великого в 1958 году. Её украшают бюсты молдавских писателей и деятелей культуры. Это одно из самых узнаваемых мест города.",
+  "source": "wikidata",
+  "sourceUrl": "https://www.wikidata.org/wiki/Q4062622",
+  "license": "CC0",
+  "photo": {
+    "commonsFile": "File:Alley of Classics.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Alley_of_Classics.jpg",
+    "author": "Giku",
+    "license": "Public domain"
+  },
+  "nameRu": "Аллея Классиков"
+}

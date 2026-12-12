@@ -1,0 +1,19 @@
+{
+  "slug": "monumentul-lui-stefan",
+  "name": "Monumentul lui Ștefan cel Mare",
+  "category": "monument",
+  "lat": 47.0255,
+  "lng": 28.8303,
+  "description": "Бронзовый Штефан III установлен у главного входа в парк в 1927 году. Скульптор Александру Плэмэдялэ взял за основу миниатюру 1475 года из Хуморского монастыря, а архитектурное оформление выполнил Евгений Бернардацци. Постамент сложен из камня, привезённого из села Косоуцы.",
+  "source": "wikidata",
+  "sourceUrl": "https://www.wikidata.org/wiki/Q4343360",
+  "license": "CC0",
+  "photo": {
+    "commonsFile": "File:Monumentul lui Ștefan cel Mare și Sfânt din Chișinău 25 - December - 2019 14.29.35 49.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Monumentul_lui_%C8%98tefan_cel_Mare_%C8%99i_Sf%C3%A2nt_din_Chi%C8%99in%C4%83u_25_-_December_-_2019_14.29.35_49.jpg",
+    "author": "Pelin Oleg",
+    "license": "CC BY-SA 4.0"
+  },
+  "nameRu": "Памятник Штефану Великому",
+  "address": "Bd. Ștefan cel Mare și Sfânt"
+}

@@ -1,0 +1,18 @@
+{
+  "slug": "parcul-alunelul",
+  "name": "Parcul „Alunelul”",
+  "category": "park",
+  "lat": 47.036991,
+  "lng": 28.801767,
+  "description": "Небольшой городской парк в секторе Буюкань, в микрорайоне Скулянка. Входит в систему зелёных зон Кишинёва и служит местом прогулок для жителей западной части города. Название парка означает «орешек».",
+  "source": "wikidata",
+  "sourceUrl": "https://www.wikidata.org/wiki/Q139782933",
+  "license": "CC0",
+  "photo": {
+    "commonsFile": "File:Parcul Alunelul 2.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Parcul_Alunelul_2.jpg",
+    "author": "FellVan",
+    "license": "CC0"
+  },
+  "nameRu": "Парк «Алунелул»"
+}

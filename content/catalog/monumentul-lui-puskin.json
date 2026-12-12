@@ -1,0 +1,18 @@
+{
+  "slug": "monumentul-lui-puskin",
+  "name": "Monumentul lui A. S. Pușkin",
+  "category": "monument",
+  "lat": 47.02526,
+  "lng": 28.82772,
+  "description": "Бюст Пушкина работы Александра Опекушина установили в парке в 1885 году. Деньги на памятник собрали жители города по подписному листу — около тысячи рублей золотом. Скульптор предложил для Кишинёва голову поэта с той же модели, что и для московской статуи.",
+  "source": "wikidata",
+  "sourceUrl": "https://www.wikidata.org/wiki/Q108262048",
+  "license": "CC0",
+  "photo": {
+    "commonsFile": "File:Moldova-chisineu-puskin-monument.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Moldova-chisineu-puskin-monument.jpg",
+    "author": "andrez1",
+    "license": "CC BY-SA 3.0"
+  },
+  "nameRu": "Памятник А. С. Пушкину"
+}

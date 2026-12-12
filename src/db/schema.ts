@@ -9,19 +9,13 @@ import {
   primaryKey,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
-export const placeCategory = pgEnum("place_category", [
-  "museum",
-  "park",
-  "monument",
-  "building",
-  "church",
-  "theater",
-  "cafe",
-  "other",
-]);
+import { PLACE_CATEGORIES } from "../lib/places/categories";
+
+export const placeCategory = pgEnum("place_category", PLACE_CATEGORIES);
 
 // --- Better Auth tables -----------------------------------------------------
 
@@ -126,10 +120,14 @@ export const places = pgTable(
     }),
     name: text("name").notNull(),
     nameRu: text("name_ru"),
+    // Stable catalog identity used by the seed and shareable links.
+    slug: text("slug"),
     category: placeCategory("category").notNull(),
     lat: doublePrecision("lat").notNull(),
     lng: doublePrecision("lng").notNull(),
     address: text("address"),
+    openingHours: text("opening_hours"),
+    website: text("website"),
     description: text("description"),
     source: text("source"),
     sourceUrl: text("source_url"),
@@ -144,6 +142,7 @@ export const places = pgTable(
       .$onUpdate(() => new Date()),
   },
   (table) => [
+    uniqueIndex("places_slug_unique").on(table.slug),
     index("places_lat_lng_idx").on(table.lat, table.lng),
     index("places_category_idx").on(table.category),
     index("places_owner_id_idx").on(table.ownerId),
@@ -209,6 +208,8 @@ export const photos = pgTable(
     width: integer("width").notNull(),
     height: integer("height").notNull(),
     attribution: text("attribution"),
+    license: text("license"),
+    sourceUrl: text("source_url"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -219,4 +220,4 @@ export const photos = pgTable(
 export type Place = typeof places.$inferSelect;
 export type Visit = typeof visits.$inferSelect;
 export type Photo = typeof photos.$inferSelect;
-export type PlaceCategory = (typeof placeCategory.enumValues)[number];
+export type { PlaceCategory } from "@/lib/places/categories";

@@ -1,0 +1,18 @@
+{
+  "slug": "circul-de-stat",
+  "name": "Circul de Stat din Chișinău",
+  "category": "theater",
+  "lat": 47.03734,
+  "lng": 28.84919,
+  "description": "Здание цирка построили в 1981 году по проекту архитекторов Шойхета и Кириченко. Зал с ареной диаметром 13 метров вмещал 1900 зрителей, а купол мог собираться и разбираться. С 2004 года цирк закрыт на реконструкцию; в 2022 году здание включили в реестр памятников.",
+  "source": "wikidata",
+  "sourceUrl": "https://www.wikidata.org/wiki/Q4222663",
+  "license": "CC0",
+  "photo": {
+    "commonsFile": "File:Circul de Stat din Chișinău, mai 2024 - 02.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Circul_de_Stat_din_Chi%C8%99in%C4%83u,_mai_2024_-_02.jpg",
+    "author": "Președinția Republicii Moldova",
+    "license": "CC BY-SA 4.0"
+  },
+  "nameRu": "Кишинёвский государственный цирк"
+}

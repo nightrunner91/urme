@@ -1,0 +1,19 @@
+{
+  "slug": "casa-muzeu-puskin",
+  "name": "Casa-muzeu „A. S. Pușkin”",
+  "category": "museum",
+  "lat": 47.0318,
+  "lng": 28.8367,
+  "description": "Музей занимает бывший заезжий дом купца Наумова на улице Антон Панн. Пушкин жил здесь осенью 1820 года, в первые месяцы южной ссылки. Экспозиция рассказывает о трёх годах, проведённых поэтом в Молдавии, и о круге его кишинёвских знакомств.",
+  "source": "wikidata",
+  "sourceUrl": "https://www.wikidata.org/wiki/Q20430109",
+  "license": "CC0",
+  "photo": {
+    "commonsFile": "File:Pushkin House - Moldova (by David Stanley).jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pushkin_House_-_Moldova_(by_David_Stanley).jpg",
+    "author": "D-Stanley",
+    "license": "CC BY 2.0"
+  },
+  "nameRu": "Дом-музей А. С. Пушкина",
+  "address": "str. Anton Pann 19"
+}

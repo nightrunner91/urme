@@ -1,0 +1,18 @@
+{
+  "slug": "biserica-mazarache",
+  "name": "Biserica Măzărache",
+  "category": "church",
+  "lat": 47.030993,
+  "lng": 28.848961,
+  "description": "Церковь построена в 1752 году в старомолдавском стиле и считается самым старым сохранившимся зданием Кишинёва. Её возвели на средства казначея Василе Мазараки, который, по преданию, дал обет построить храм после оправдания на суде. С 1960-х годов церковь принадлежит старообрядческой общине.",
+  "source": "wikidata",
+  "sourceUrl": "https://www.wikidata.org/wiki/Q4274472",
+  "license": "CC0",
+  "photo": {
+    "commonsFile": "File:AIRM - Biserica Măzărache - octombrie 2013 - 680137952010961.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:AIRM_-_Biserica_M%C4%83z%C4%83rache_-_octombrie_2013_-_680137952010961.jpg",
+    "author": "Agenția de Inspectare și Restaurare a Monumentelor din Republica Moldova",
+    "license": "CC BY-SA 4.0"
+  },
+  "nameRu": "Мазаракиевская церковь"
+}
