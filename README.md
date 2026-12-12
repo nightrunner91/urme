@@ -8,7 +8,7 @@ The product is in Russian for now (the UI dictionary lives in `src/lib/i18n/ru.t
 
 ## Status
 
-Weeks 0-2 of the plan in `PLAN.md`: authentication, database schema, deployment pipeline, the curated catalog, the catalog map with filters and search, place pages, wants, visits with notes, browser-side photo preparation, direct uploads to the Railway bucket, and the visit journal. The attribution page and public profiles follow.
+Weeks 0-3 of the plan in `PLAN.md`: authentication, database schema, deployment pipeline, the curated catalog, the catalog map with filters and search, place pages, wants, visits with notes, browser-side photo preparation, direct uploads to the Railway bucket, the visit journal, personal places, profile statistics, a public profile with an opt-in toggle, and the attribution page. Week 4 is the final polish: Playwright scenarios, Lighthouse, Sentry, and the README demo pass.
 
 ## Stack
 
@@ -68,6 +68,14 @@ To exercise photo uploads locally, run any S3-compatible emulator, create a buck
 The browser re-encodes each photo through a canvas: the longest side is capped at 1600 px, JPEG quality is 0.85, and EXIF (including GPS) never leaves the device. `POST /api/uploads` returns a presigned PUT URL under `uploads/<user id>/`; the browser uploads the file, then `POST /api/photos` verifies the object's owner prefix, size (10 MB), content type and the owning visit before writing the row.
 
 Railway Buckets are private and browser uploads need CORS. In the bucket's Settings, under **Browser access (CORS)**, allow the app origin (`https://<service>.up.railway.app` in production, `http://localhost:3002` locally) with the default `PUT`, `GET`, `HEAD`, `POST` methods. Each environment has its own bucket and its own rules.
+
+## Profiles and privacy
+
+A profile is closed by default. On `/profile` the owner sees statistics, the map and list of marked places, and a form for adding a personal place that is not in the catalog. Personal places can be edited or deleted by their author only; `/places/[id]` returns 404 for everyone else.
+
+The public page lives at `/u/<handle>` and is served only when `user.is_public` is true and a handle is set. Otherwise the route returns 404, whether the profile is closed or the handle is unknown. The page is rendered on the server from an explicit allowlist: name, handle, marked places, visit dates, notes, and the author's photos. Email, sessions, and the privacy switch itself never reach the response. A visitor cannot open a personal place card; those appear in the public list and on the map without a link.
+
+`GET /api/me/stats` returns the same counters as the profile page for the signed-in user and answers 401 otherwise. Place mutations use server actions rather than route handlers, as decided in `PLAN.md` §8.
 
 ## Scripts
 

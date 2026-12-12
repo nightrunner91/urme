@@ -2,17 +2,20 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Clock, Globe, MapPin } from "lucide-react";
+import { ArrowLeft, Clock, Globe, MapPin, Pencil, Trash2 } from "lucide-react";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
+import { OwnPlaceForm } from "@/components/profile/own-place-form";
 import { VisitComposer } from "@/components/place/visit-composer";
 import { VisitJournal } from "@/components/place/visit-journal";
 import { db } from "@/db";
 import { photos, places } from "@/db/schema";
+import { deleteOwnPlaceAction } from "@/lib/actions/places";
 import { toggleWantAction } from "@/lib/actions/visits";
 import { t } from "@/lib/i18n";
+import { canViewPlace, ownsPlace } from "@/lib/places/access";
 import { getPlaceMarks, listPlaceVisits } from "@/lib/places/marks";
 import type { VisitWithPhotos } from "@/lib/places/marks";
 import { derivePlaceStatus } from "@/lib/places/status";
@@ -22,7 +25,7 @@ import { isStorageConfigured } from "@/lib/storage";
 
 const idSchema = z.string().uuid();
 
-async function loadPlace(id: string) {
+async function loadPlace(id: string, userId: string | null) {
   if (!idSchema.safeParse(id).success) {
     return null;
   }
@@ -30,10 +33,10 @@ async function loadPlace(id: string) {
   const [place] = await db
     .select()
     .from(places)
-    .where(and(eq(places.id, id), isNull(places.ownerId)))
+    .where(eq(places.id, id))
     .limit(1);
 
-  if (!place) {
+  if (!place || !canViewPlace(userId, place)) {
     return null;
   }
 
@@ -59,7 +62,8 @@ export async function generateMetadata({
   params,
 }: PageProps<"/places/[id]">): Promise<Metadata> {
   const { id } = await params;
-  const data = await loadPlace(id);
+  const session = await getSession();
+  const data = await loadPlace(id, session?.user?.id ?? null);
 
   if (!data) {
     return { title: t.place.notFoundTitle };
@@ -75,14 +79,16 @@ export async function generateMetadata({
 
 export default async function PlacePage({ params }: PageProps<"/places/[id]">) {
   const { id } = await params;
-  const [data, session] = await Promise.all([loadPlace(id), getSession()]);
+  const session = await getSession();
+  const userId = session?.user?.id ?? null;
+  const data = await loadPlace(id, userId);
 
   if (!data) {
     notFound();
   }
 
   const { place, photos: placePhotos } = data;
-  const userId = session?.user?.id ?? null;
+  const isOwnPlace = place.ownerId !== null;
   const [marks, visits]: [PlaceMarks, VisitWithPhotos[]] = userId
     ? await Promise.all([
         getPlaceMarks(userId, place.id),
@@ -105,9 +111,16 @@ export default async function PlacePage({ params }: PageProps<"/places/[id]">) {
             {t.place.backToMap}
           </Link>
         </Button>
-        <span className="rounded-full border border-border/70 px-3 py-1 text-xs text-muted-foreground">
-          {t.categoryOne[place.category]}
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          {isOwnPlace ? (
+            <span className="rounded-full border border-border/70 bg-muted px-3 py-1 text-xs text-muted-foreground">
+              {t.profile.ownBadge}
+            </span>
+          ) : null}
+          <span className="rounded-full border border-border/70 px-3 py-1 text-xs text-muted-foreground">
+            {t.categoryOne[place.category]}
+          </span>
+        </div>
       </div>
 
       <header className="grid gap-3">
@@ -220,21 +233,69 @@ export default async function PlacePage({ params }: PageProps<"/places/[id]">) {
           <div className="flex items-start gap-2">
             <dt className="text-muted-foreground">{t.place.sourceLabel}</dt>
             <dd className="flex flex-wrap items-center gap-1.5">
-              <span>{place.license}</span>
-              {place.sourceUrl ? (
-                <a
-                  href={place.sourceUrl}
-                  rel="noreferrer noopener"
-                  target="_blank"
-                  className="underline underline-offset-2 hover:text-foreground"
-                >
-                  Wikidata
-                </a>
-              ) : null}
+              {isOwnPlace ? (
+                <span>{t.profile.ownBadge}</span>
+              ) : (
+                <>
+                  <span>{place.license}</span>
+                  {place.sourceUrl ? (
+                    <a
+                      href={place.sourceUrl}
+                      rel="noreferrer noopener"
+                      target="_blank"
+                      className="underline underline-offset-2 hover:text-foreground"
+                    >
+                      Wikidata
+                    </a>
+                  ) : null}
+                </>
+              )}
             </dd>
           </div>
         </dl>
       </section>
+
+      {isOwnPlace && userId && ownsPlace(userId, place) ? (
+        <section className="grid gap-3">
+          <details className="rounded-xl border border-border/60 bg-card">
+            <summary className="flex cursor-pointer list-none items-center gap-2 p-4 text-sm font-medium [&::-webkit-details-marker]:hidden">
+              <Pencil aria-hidden className="size-4" />
+              {t.profile.editOwnPlace}
+            </summary>
+            <div className="grid gap-3 border-t border-border/60 p-4">
+              <OwnPlaceForm
+                mode="edit"
+                place={{
+                  id: place.id,
+                  name: place.name,
+                  category: place.category,
+                  address: place.address,
+                  description: place.description,
+                  openingHours: place.openingHours,
+                  website: place.website,
+                  lat: place.lat,
+                  lng: place.lng,
+                }}
+              />
+
+              <form
+                action={deleteOwnPlaceAction.bind(null, place.id)}
+                className="grid gap-2 rounded-xl border border-destructive/30 p-4"
+              >
+                <p className="text-xs text-muted-foreground">
+                  {t.ownPlace.deleteHint}
+                </p>
+                <div>
+                  <Button type="submit" variant="destructive" size="sm">
+                    <Trash2 aria-hidden />
+                    {t.ownPlace.delete}
+                  </Button>
+                </div>
+              </form>
+            </div>
+          </details>
+        </section>
+      ) : null}
 
       {session?.user && userId ? (
         <>

@@ -87,6 +87,15 @@ export default async function AttributionPage() {
         <p>{t.attribution.commonsText}</p>
         <p>{t.attribution.ownText}</p>
       </section>
+
+      <section className="grid gap-3">
+        <h2 className="font-heading text-lg font-semibold">
+          {t.attribution.userPhotosTitle}
+        </h2>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          {t.attribution.userPhotosText}
+        </p>
+      </section>
     </article>
   );
 }

@@ -11,4 +11,5 @@ export type PlaceSummary = {
   lng: number;
   address: string | null;
   status: PlaceStatus;
+  isOwn?: boolean;
 };

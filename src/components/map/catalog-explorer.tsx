@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import type { GeoJSONSource, Map as MapLibreMap, Popup } from "maplibre-gl";
 import { ArrowUpRight, Search, X } from "lucide-react";
 
+import { PlaceMap, type PlaceMapHandle } from "@/components/map/place-map";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { t } from "@/lib/i18n";
@@ -24,8 +24,6 @@ type CatalogExplorerProps = {
   isAuthenticated: boolean;
 };
 
-const CHISINAU_CENTER: [number, number] = [28.8372, 47.0245];
-
 function readInitialFilter<T extends string>(name: string, values: readonly T[]) {
   if (typeof window === "undefined") return "all" as T | "all";
 
@@ -35,33 +33,8 @@ function readInitialFilter<T extends string>(name: string, values: readonly T[])
     : ("all" as const);
 }
 
-function sourceData(places: PlaceSummary[]) {
-  return {
-    type: "FeatureCollection" as const,
-    features: places.map((place) => ({
-      type: "Feature" as const,
-      geometry: {
-        type: "Point" as const,
-        coordinates: [place.lng, place.lat],
-      },
-      properties: {
-        id: place.id,
-        name: place.name,
-        nameRu: place.nameRu,
-        category: place.category,
-        status: place.status,
-        address: place.address,
-      },
-    })),
-  };
-}
-
 export function CatalogExplorer({ isAuthenticated }: CatalogExplorerProps) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const mapRef = useRef<MapLibreMap | null>(null);
-  const popupRef = useRef<Popup | null>(null);
-  const placesRef = useRef<PlaceSummary[]>([]);
-  const [mapReady, setMapReady] = useState(false);
+  const mapRef = useRef<PlaceMapHandle | null>(null);
 
   const [query, setQuery] = useState(() => {
     if (typeof window === "undefined") return "";
@@ -78,195 +51,9 @@ export function CatalogExplorer({ isAuthenticated }: CatalogExplorerProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
-  useEffect(() => {
-    placesRef.current = places;
-  }, [places]);
-
   const openPlace = useCallback((place: PlaceSummary) => {
-    const map = mapRef.current;
-    if (!map) return;
-
-    map.flyTo({
-      center: [place.lng, place.lat],
-      zoom: Math.max(map.getZoom(), 14.5),
-      duration: 700,
-    });
-
-    popupRef.current?.remove();
-
-    const node = document.createElement("div");
-    node.className = "grid gap-1";
-
-    const title = document.createElement("a");
-    title.href = `/places/${place.id}`;
-    title.className = "font-heading text-sm font-semibold leading-tight";
-    title.textContent = place.nameRu ?? place.name;
-    node.append(title);
-
-    const meta = document.createElement("span");
-    meta.className = "text-xs text-muted-foreground";
-    meta.textContent = [
-      t.categoryOne[place.category],
-      place.address,
-    ]
-      .filter(Boolean)
-      .join(" · ");
-    node.append(meta);
-
-    void import("maplibre-gl").then(({ Popup }) => {
-      if (!mapRef.current) return;
-      popupRef.current = new Popup({ offset: 14, closeButton: true })
-        .setLngLat([place.lng, place.lat])
-        .setDOMContent(node)
-        .addTo(mapRef.current);
-    });
+    mapRef.current?.focus(place);
   }, []);
-
-  // Create the map once; the component is client-only so the DOM exists.
-  useEffect(() => {
-    let cancelled = false;
-    let instance: MapLibreMap | null = null;
-
-    void (async () => {
-      const maplibregl = await import("maplibre-gl");
-
-      if (cancelled || !containerRef.current) return;
-
-      maplibregl.setWorkerUrl("/maplibre-gl-worker.mjs");
-
-      instance = new maplibregl.Map({
-        container: containerRef.current,
-        style: "https://tiles.openfreemap.org/styles/liberty",
-        center: CHISINAU_CENTER,
-        zoom: 12.1,
-        minZoom: 9,
-        maxZoom: 17,
-        scrollZoom: false,
-        attributionControl: { compact: true },
-      });
-
-      const map = instance;
-
-      map.addControl(
-        new maplibregl.NavigationControl({ showCompass: false }),
-        "top-right",
-      );
-
-      map.on("load", () => {
-        mapRef.current = map;
-
-        map.addSource("places", {
-          type: "geojson",
-          data: sourceData(placesRef.current),
-          cluster: true,
-          clusterMaxZoom: 14,
-          clusterRadius: 48,
-        });
-
-        map.addLayer({
-          id: "clusters",
-          type: "circle",
-          source: "places",
-          filter: ["has", "point_count"],
-          paint: {
-            "circle-color": "#171717",
-            "circle-radius": ["step", ["get", "point_count"], 18, 10, 24, 30, 30],
-            "circle-stroke-color": "#ffffff",
-            "circle-stroke-width": 2,
-          },
-        });
-
-        map.addLayer({
-          id: "cluster-count",
-          type: "symbol",
-          source: "places",
-          filter: ["has", "point_count"],
-          layout: {
-            "text-field": ["to-string", ["get", "point_count"]],
-            "text-font": ["Noto Sans Regular"],
-            "text-size": 12,
-          },
-          paint: {
-            "text-color": "#ffffff",
-          },
-        });
-
-        map.addLayer({
-          id: "places",
-          type: "circle",
-          source: "places",
-          filter: ["!", ["has", "point_count"]],
-          paint: {
-            "circle-color": [
-              "match",
-              ["get", "status"],
-              "visited",
-              "#171717",
-              "want",
-              "#ffffff",
-              "#a3a3a3",
-            ],
-            "circle-radius": 6,
-            "circle-stroke-color": [
-              "match",
-              ["get", "status"],
-              "visited",
-              "#171717",
-              "want",
-              "#171717",
-              "#ffffff",
-            ],
-            "circle-stroke-width": 2,
-          },
-        });
-
-        map.on("click", "clusters", (event) => {
-          const feature = event.features?.[0];
-          const clusterId = feature?.properties?.cluster_id;
-          const source = map.getSource("places") as GeoJSONSource | undefined;
-          const coordinates = (feature?.geometry as { coordinates?: [number, number] })
-            ?.coordinates;
-
-          if (!source || typeof clusterId !== "number" || !coordinates) return;
-
-          void source.getClusterExpansionZoom(clusterId).then((zoom) => {
-            map.easeTo({ center: coordinates, zoom });
-          });
-        });
-
-        map.on("click", "places", (event) => {
-          const id = event.features?.[0]?.properties?.id;
-          const place = placesRef.current.find((item) => item.id === id);
-
-          if (place) openPlace(place);
-        });
-
-        map.on("mouseenter", "clusters", () => {
-          map.getCanvas().style.cursor = "pointer";
-        });
-        map.on("mouseleave", "clusters", () => {
-          map.getCanvas().style.cursor = "";
-        });
-        map.on("mouseenter", "places", () => {
-          map.getCanvas().style.cursor = "pointer";
-        });
-        map.on("mouseleave", "places", () => {
-          map.getCanvas().style.cursor = "";
-        });
-
-        setMapReady(true);
-      });
-    })();
-
-    return () => {
-      cancelled = true;
-      popupRef.current?.remove();
-      popupRef.current = null;
-      const target = mapRef.current ?? instance;
-      mapRef.current = null;
-      target?.remove();
-    };
-  }, [openPlace]);
 
   // Push filter state into the URL so links are shareable.
   useEffect(() => {
@@ -320,15 +107,6 @@ export function CatalogExplorer({ isAuthenticated }: CatalogExplorerProps) {
       controller.abort();
     };
   }, [query, category, status, isAuthenticated]);
-
-  // Refresh the map source when the result set changes.
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!mapReady || !map) return;
-
-    const source = map.getSource("places") as GeoJSONSource | undefined;
-    source?.setData(sourceData(places));
-  }, [places, mapReady]);
 
   const resetFilters = () => {
     setQuery("");
@@ -419,18 +197,13 @@ export function CatalogExplorer({ isAuthenticated }: CatalogExplorerProps) {
         </div>
       </div>
 
-      <div className="relative overflow-hidden rounded-xl border border-border/60">
-        <div
-          ref={containerRef}
-          className="h-[54vh] min-h-[360px] w-full bg-muted"
-          aria-label={t.home.catalogTitle}
-        />
-        {!mapReady ? (
-          <div className="pointer-events-none absolute inset-0 grid place-items-center bg-muted/70 text-sm text-muted-foreground">
-            {t.map.loading}
-          </div>
-        ) : null}
-      </div>
+      <PlaceMap
+        ref={mapRef}
+        id="catalog-map"
+        places={places}
+        ariaLabel={t.home.catalogTitle}
+        className="h-[54vh] min-h-[360px]"
+      />
 
       <div className="grid gap-2">
         <div className="flex items-center justify-between gap-3">
@@ -467,10 +240,12 @@ export function CatalogExplorer({ isAuthenticated }: CatalogExplorerProps) {
                   <button
                     type="button"
                     onClick={() => {
-                      containerRef.current?.scrollIntoView({
-                        behavior: "smooth",
-                        block: "center",
-                      });
+                      document
+                        .getElementById("catalog-map")
+                        ?.scrollIntoView({
+                          behavior: "smooth",
+                          block: "center",
+                        });
                       openPlace(place);
                     }}
                     className="text-left font-heading text-sm font-semibold leading-snug hover:underline"

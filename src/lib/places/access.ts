@@ -24,3 +24,11 @@ export function canViewPlace(
 export function ownsVisit(userId: string, visit: VisitOwnership): boolean {
   return visit.userId === userId;
 }
+
+/**
+ * Only the author may edit or delete a personal place. Catalog places
+ * (ownerId null) are curated by the owner of the project, not by users.
+ */
+export function ownsPlace(userId: string, place: PlaceVisibility): boolean {
+  return place.ownerId !== null && place.ownerId === userId;
+}

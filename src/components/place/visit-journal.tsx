@@ -9,19 +9,9 @@ import {
   deleteVisitAction,
   updateVisitAction,
 } from "@/lib/actions/visits";
+import { formatDate } from "@/lib/format/date";
 import type { VisitWithPhotos } from "@/lib/places/marks";
 import { todayInChisinau } from "@/lib/validation/visits";
-
-const dateFormatter = new Intl.DateTimeFormat("ru-RU", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
-
-function formatDate(isoDate: string): string {
-  return dateFormatter.format(new Date(`${isoDate}T00:00:00Z`));
-}
 
 export function VisitJournal({ visits }: { visits: VisitWithPhotos[] }) {
   return (
