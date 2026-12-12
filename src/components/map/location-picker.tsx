@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { Map as MapLibreMap, Marker } from "maplibre-gl";
 
+import { whenVisible } from "@/lib/dom/when-visible";
 import { t } from "@/lib/i18n";
 
 export type LatLng = { lat: number; lng: number };
@@ -32,15 +33,17 @@ export function LocationPicker({
     let cancelled = false;
     let instance: MapLibreMap | null = null;
 
-    void (async () => {
+    const container = containerRef.current;
+
+    const start = async () => {
       const maplibregl = await import("maplibre-gl");
 
-      if (cancelled || !containerRef.current) return;
+      if (cancelled || !container) return;
 
       maplibregl.setWorkerUrl("/maplibre-gl-worker.mjs");
 
       instance = new maplibregl.Map({
-        container: containerRef.current,
+        container,
         style: "https://tiles.openfreemap.org/styles/liberty",
         center: [valueRef.current.lng, valueRef.current.lat],
         zoom: 13,
@@ -78,10 +81,15 @@ export function LocationPicker({
           });
         });
       });
-    })();
+    };
+
+    const stopWaiting = container
+      ? whenVisible(container, () => void start())
+      : null;
 
     return () => {
       cancelled = true;
+      stopWaiting?.();
       markerRef.current = null;
       mapRef.current = null;
       instance?.remove();

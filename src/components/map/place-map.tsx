@@ -11,6 +11,7 @@ import {
 import type { GeoJSONSource, Map as MapLibreMap, Popup } from "maplibre-gl";
 
 import { t } from "@/lib/i18n";
+import { whenVisible } from "@/lib/dom/when-visible";
 import type { PlaceSummary } from "@/lib/places/types";
 import { cn } from "@/lib/utils";
 
@@ -124,16 +125,18 @@ export function PlaceMap({
     let cancelled = false;
     let instance: MapLibreMap | null = null;
 
-    void (async () => {
+    const container = containerRef.current;
+
+    const start = async () => {
       const maplibregl = await import("maplibre-gl");
 
-      if (cancelled || !containerRef.current) return;
+      if (cancelled || !container) return;
 
       maplibreRef.current = maplibregl;
       maplibregl.setWorkerUrl("/maplibre-gl-worker.mjs");
 
       instance = new maplibregl.Map({
-        container: containerRef.current,
+        container,
         style: "https://tiles.openfreemap.org/styles/liberty",
         center: CHISINAU_CENTER,
         zoom: 12.1,
@@ -255,10 +258,15 @@ export function PlaceMap({
 
         setReady(true);
       });
-    })();
+    };
+
+    const stopWaiting = container
+      ? whenVisible(container, () => void start())
+      : null;
 
     return () => {
       cancelled = true;
+      stopWaiting?.();
       popupRef.current?.remove();
       popupRef.current = null;
       const target = mapRef.current ?? instance;

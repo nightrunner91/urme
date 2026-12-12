@@ -118,7 +118,7 @@ Playwright covers the guest catalog (filters, search, place card), registration 
 
 The test database comes from `.env.local`. To isolate a local run, create a separate database and pass `DATABASE_URL=... npm run test:e2e` after migrating and seeding it. CI uses a throwaway Postgres service.
 
-Lighthouse audits `/`, `/u/demo` and `/profile` three times each on desktop, signs the demo user in for the cabinet run, asserts all four categories at 90+ and LCP at 2500 ms or less. The latest local run: performance 91-100, accessibility 100, best practices 100, SEO 100, LCP under 1.3 s. Reports land in `.lighthouseci/`.
+Lighthouse audits `/`, `/u/demo` and `/profile` three times each on desktop, signs the demo user in for the cabinet run, asserts all four categories at 90+ and LCP at 2500 ms or less. The latest local run: performance 99-100, accessibility 100, best practices 100, SEO 100, LCP under 0.85 s. Reports land in `.lighthouseci/`.
 
 ## Profiles and privacy
 
