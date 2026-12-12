@@ -466,7 +466,13 @@ export function CatalogExplorer({ isAuthenticated }: CatalogExplorerProps) {
                 <div className="flex items-start justify-between gap-2">
                   <button
                     type="button"
-                    onClick={() => openPlace(place)}
+                    onClick={() => {
+                      containerRef.current?.scrollIntoView({
+                        behavior: "smooth",
+                        block: "center",
+                      });
+                      openPlace(place);
+                    }}
                     className="text-left font-heading text-sm font-semibold leading-snug hover:underline"
                   >
                     {place.nameRu ?? place.name}
@@ -484,10 +490,7 @@ export function CatalogExplorer({ isAuthenticated }: CatalogExplorerProps) {
                     .join(" · ")}
                 </p>
 
-                <div className="mt-auto flex items-center justify-between pt-1">
-                  <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                    {t.categoryOne[place.category]}
-                  </span>
+                <div className="mt-auto flex items-center justify-end pt-1">
                   <Link
                     href={`/places/${place.id}`}
                     className="inline-flex items-center gap-1 text-xs font-medium hover:underline"
