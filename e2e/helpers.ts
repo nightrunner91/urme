@@ -41,7 +41,7 @@ export async function register(page: Page, viewer: Viewer) {
   await page.getByLabel("Пароль").fill(viewer.password);
   await page.getByRole("button", { name: "Создать аккаунт" }).click();
   await page.waitForURL("**/profile");
-  await expect(page.getByText(`Привет, ${viewer.name}`)).toBeVisible();
+  await expect(page.getByRole("heading", { name: viewer.name })).toBeVisible();
 }
 
 export async function foundCount(page: Page): Promise<number> {

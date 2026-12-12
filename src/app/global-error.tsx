@@ -23,11 +23,11 @@ export default function GlobalError({
       <body
         style={{
           alignItems: "center",
-          background: "#ffffff",
-          color: "#171717",
+          background: "#f2ede3",
+          color: "#191611",
           display: "flex",
           fontFamily:
-            "Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+            "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
           justifyContent: "center",
           margin: 0,
           minHeight: "100vh",
@@ -37,19 +37,26 @@ export default function GlobalError({
         <main style={{ display: "grid", gap: "1rem", maxWidth: "28rem" }}>
           <p
             style={{
-              color: "#737373",
-              fontSize: "0.75rem",
+              color: "#635b50",
+              fontSize: "0.7rem",
               letterSpacing: "0.14em",
               margin: 0,
               textTransform: "uppercase",
             }}
           >
-            {t.common.appName}
+            {t.common.appName} · {t.common.city}
           </p>
-          <h1 style={{ fontSize: "1.875rem", lineHeight: 1.15, margin: 0 }}>
+          <h1
+            style={{
+              fontSize: "2rem",
+              fontWeight: 500,
+              lineHeight: 1.1,
+              margin: 0,
+            }}
+          >
             {t.errorPage.title}
           </h1>
-          <p style={{ color: "#525252", fontSize: "0.875rem", lineHeight: 1.6, margin: 0 }}>
+          <p style={{ color: "#635b50", fontSize: "0.9rem", lineHeight: 1.6, margin: 0 }}>
             {t.errorPage.text}
           </p>
           <div>
@@ -57,13 +64,14 @@ export default function GlobalError({
               type="button"
               onClick={reset}
               style={{
-                background: "#171717",
+                background: "#191611",
                 border: 0,
-                borderRadius: "0.5rem",
-                color: "#ffffff",
+                borderRadius: 2,
+                color: "#f7f2e7",
                 cursor: "pointer",
-                fontSize: "0.875rem",
-                padding: "0.6rem 1rem",
+                fontSize: "0.9rem",
+                minHeight: 44,
+                padding: "0.6rem 1.1rem",
               }}
             >
               {t.common.retry}

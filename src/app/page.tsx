@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { CatalogMap } from "@/components/map/catalog-map";
+import { CatalogExplorer } from "@/components/map/catalog-explorer";
 import { Button } from "@/components/ui/button";
 import { getSession } from "@/lib/session";
 import { t } from "@/lib/i18n";
@@ -10,55 +10,45 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="mx-auto grid w-full max-w-5xl gap-6 px-4 pb-8 pt-10 md:pt-14">
-        <div className="max-w-2xl">
-          <p className="mb-3 font-mono text-xs uppercase tracking-widest text-muted-foreground">
-            {t.home.eyebrow}
-          </p>
-          <h1 className="font-heading text-3xl font-semibold leading-[1.05] tracking-tight text-balance sm:text-4xl md:text-5xl">
-            {t.home.title}
-          </h1>
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">
-            {t.home.subtitle}
-          </p>
+      <section className="border-b border-border/70">
+        <div className="mx-auto w-full max-w-[1440px] px-5 pb-9 pt-10 lg:px-8 lg:pb-12 lg:pt-14">
+          <p className="label-mono">{t.home.eyebrow}</p>
 
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            {session?.user ? (
-              <Button asChild size="lg">
-                <Link href="/profile">{t.nav.profile}</Link>
-              </Button>
-            ) : (
-              <>
-                <Button asChild size="lg">
-                  <Link href="/register">{t.home.primaryCta}</Link>
-                </Button>
-                <Button asChild size="lg" variant="outline">
-                  <Link href="/login">{t.home.secondaryCta}</Link>
-                </Button>
-              </>
-            )}
+          <div className="mt-5 grid gap-7 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.85fr)] lg:items-end lg:gap-12">
+            <h1 className="max-w-[16ch] font-heading text-[clamp(2.7rem,5.4vw,4.9rem)] leading-[0.96] tracking-[-0.035em] text-balance">
+              {t.home.title}
+            </h1>
+
+            <div className="max-w-md lg:pb-1.5">
+              <p className="text-[17px] leading-relaxed text-muted-foreground">
+                {t.home.subtitle}
+              </p>
+
+              <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+                {session?.user ? (
+                  <Button asChild size="lg">
+                    <Link href="/profile">{t.nav.profile}</Link>
+                  </Button>
+                ) : (
+                  <>
+                    <Button asChild size="lg">
+                      <Link href="/register">{t.home.primaryCta}</Link>
+                    </Button>
+                    <Link
+                      href="/login"
+                      className="hairline-link text-[15px] font-medium"
+                    >
+                      {t.home.secondaryCta}
+                    </Link>
+                  </>
+                )}
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-5xl px-4 pb-14">
-        <div className="mb-4 flex flex-col gap-1">
-          <h2 className="font-heading text-lg font-semibold tracking-tight">
-            {t.home.catalogTitle}
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            {t.home.catalogSubtitle}
-          </p>
-        </div>
-
-        <CatalogMap isAuthenticated={Boolean(session?.user)} />
-
-        {!session?.user ? (
-          <p className="mt-3 text-xs text-muted-foreground">
-            {t.home.guestHint}
-          </p>
-        ) : null}
-      </section>
+      <CatalogExplorer isAuthenticated={Boolean(session?.user)} />
     </>
   );
 }

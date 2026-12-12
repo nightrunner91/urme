@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { AuthLayout } from "@/components/auth/auth-layout";
 import { RegisterForm } from "@/components/auth/register-form";
 import { getSession } from "@/lib/session";
 import { t } from "@/lib/i18n";
@@ -21,8 +22,8 @@ export default async function RegisterPage() {
   );
 
   return (
-    <div className="flex flex-1 items-center justify-center px-4 py-12">
+    <AuthLayout>
       <RegisterForm googleEnabled={googleEnabled} />
-    </div>
+    </AuthLayout>
   );
 }

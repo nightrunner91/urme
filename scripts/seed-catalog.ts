@@ -1,3 +1,5 @@
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
 import { eq, and } from "drizzle-orm";
 
 import { db, sql } from "@/db";
@@ -83,6 +85,7 @@ async function uploadPhoto(
   place: CatalogPlace,
   placeId: string,
   force: boolean,
+  local: boolean,
 ): Promise<string | null> {
   if (!place.photo) {
     return null;
@@ -129,7 +132,16 @@ async function uploadPhoto(
   }
 
   const bytes = new Uint8Array(await download.arrayBuffer());
-  await putObject(storageKey, bytes, contentTypeFor(extension));
+
+  if (local) {
+    // Local development without object storage: write the file into public/
+    // and let /media serve it from disk when S3 is not configured.
+    const dir = path.join(process.cwd(), "public", "catalog-photos");
+    await mkdir(dir, { recursive: true });
+    await writeFile(path.join(dir, `${place.slug}.${extension}`), bytes);
+  } else {
+    await putObject(storageKey, bytes, contentTypeFor(extension));
+  }
 
   const values = {
     placeId,
@@ -159,6 +171,7 @@ async function seedPlace(
   place: CatalogPlace,
   force: boolean,
   skipPhotos: boolean,
+  local: boolean,
 ): Promise<boolean> {
   const [row] = await db
     .insert(places)
@@ -202,7 +215,7 @@ async function seedPlace(
     return false;
   }
 
-  const photoId = await uploadPhoto(place, row.id, force);
+  const photoId = await uploadPhoto(place, row.id, force, local);
 
   if (photoId && row.coverPhotoId !== photoId) {
     await db
@@ -217,6 +230,7 @@ async function seedPlace(
 async function main() {
   const force = process.argv.includes("--force");
   const skipPhotos = process.argv.includes("--skip-photos");
+  const local = process.argv.includes("--local-photos");
   const catalog = await loadCatalog();
 
   if (catalog.length < 25 || catalog.length > 30) {
@@ -225,7 +239,7 @@ async function main() {
     );
   }
 
-  if (!skipPhotos && !isStorageConfigured()) {
+  if (!skipPhotos && !local && !isStorageConfigured()) {
     throw new Error(
       "Object storage is not configured. Set S3_* variables or pass --skip-photos.",
     );
@@ -235,7 +249,7 @@ async function main() {
   let skipped = 0;
 
   for (const place of catalog) {
-    const hasPhoto = await seedPlace(place, force && !skipPhotos, skipPhotos);
+    const hasPhoto = await seedPlace(place, force && !skipPhotos, skipPhotos, local);
 
     if (hasPhoto) uploaded += 1;
     else skipped += 1;

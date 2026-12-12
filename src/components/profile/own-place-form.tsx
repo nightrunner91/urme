@@ -106,7 +106,7 @@ export function OwnPlaceForm({
   return (
     <form
       onSubmit={onSubmit}
-      className="grid gap-3 rounded-xl border border-border/60 bg-card p-4"
+      className="grid gap-5"
     >
       <div className="grid gap-1">
         <h2 className="font-heading text-base font-semibold tracking-tight">
@@ -141,7 +141,7 @@ export function OwnPlaceForm({
               setCategory(event.target.value as PlaceCategory)
             }
             disabled={saving}
-            className="h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
+            className="h-11 w-full rounded-[2px] border border-input bg-[#fbf7ee] px-3 text-[15px] outline-none transition-colors focus-visible:border-[var(--stamp)] focus-visible:ring-2 focus-visible:ring-ring/20 disabled:opacity-50"
           >
             {PLACE_CATEGORIES.map((value) => (
               <option key={value} value={value}>
@@ -177,7 +177,7 @@ export function OwnPlaceForm({
             onChange={(event) => setDescription(event.target.value)}
             placeholder={t.ownPlace.descriptionPlaceholder}
             disabled={saving}
-            className="w-full rounded-lg border border-input bg-transparent px-3 py-2 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
+            className="w-full rounded-[2px] border border-input bg-[#fbf7ee] px-3 py-2.5 text-[15px] outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-[var(--stamp)] focus-visible:ring-2 focus-visible:ring-ring/20 disabled:opacity-50"
           />
         </div>
 

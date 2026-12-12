@@ -44,7 +44,7 @@ export function LocationPicker({
 
       instance = new maplibregl.Map({
         container,
-        style: "https://tiles.openfreemap.org/styles/liberty",
+        style: "/map/urme-style.json",
         center: [valueRef.current.lng, valueRef.current.lat],
         zoom: 13,
         minZoom: 10,
@@ -61,7 +61,7 @@ export function LocationPicker({
 
         const marker = new maplibregl.Marker({
           draggable: true,
-          color: "#171717",
+          color: "#A63D2C",
         })
           .setLngLat([valueRef.current.lng, valueRef.current.lat])
           .addTo(map);
@@ -117,7 +117,7 @@ export function LocationPicker({
     <div
       ref={containerRef}
       aria-label={t.ownPlace.location}
-      className="h-64 w-full rounded-lg border border-border/60 bg-muted"
+      className="h-64 w-full border border-border/70 bg-muted"
     />
   );
 }

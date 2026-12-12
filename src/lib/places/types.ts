@@ -12,4 +12,5 @@ export type PlaceSummary = {
   address: string | null;
   status: PlaceStatus;
   isOwn?: boolean;
+  coverKey?: string | null;
 };

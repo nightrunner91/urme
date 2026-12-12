@@ -4,8 +4,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MapPin } from "lucide-react";
 
+import { Seal } from "@/components/brand/seal";
 import { PlaceMap } from "@/components/map/place-map";
-import { Card, CardContent } from "@/components/ui/card";
+import { PlaceCard } from "@/components/place/place-card";
+import { ShareLink } from "@/components/profile/share-link";
 import { t } from "@/lib/i18n";
 import { formatDate } from "@/lib/format/date";
 import { getPublicProfile } from "@/lib/places/profile-query";
@@ -24,6 +26,7 @@ export async function generateMetadata({
 
   return {
     title: profile.identity.name,
+    description: `${t.publicProfile.title} · ${profile.identity.name}`,
   };
 }
 
@@ -48,107 +51,111 @@ export default async function PublicProfilePage({
   ];
 
   return (
-    <article className="mx-auto grid w-full max-w-5xl gap-8 px-4 py-10">
-      <header className="grid gap-3">
-        <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-          {t.publicProfile.title}
-        </p>
-        <div className="flex flex-wrap items-baseline gap-3">
-          <h1 className="font-heading text-3xl font-semibold tracking-tight">
-            {identity.name}
-          </h1>
-          <span className="text-sm text-muted-foreground">
-            @{identity.handle}
-          </span>
+    <article className="mx-auto w-full max-w-[1320px] px-5 py-10 lg:px-8 lg:py-14">
+      <header className="grid gap-8">
+        <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-6">
+          <div>
+            <p className="label-mono">
+              {t.publicProfile.title} · @{identity.handle}
+            </p>
+            <h1 className="mt-3 font-heading text-[clamp(2.2rem,4.6vw,4rem)] leading-[1] tracking-[-0.03em]">
+              {identity.name}
+            </h1>
+            <p className="mt-4 max-w-md text-sm text-muted-foreground">
+              {t.publicProfile.shareHint}
+            </p>
+          </div>
+
+          <ShareLink
+            label={t.publicProfile.share}
+            copied={t.publicProfile.shareCopied}
+          />
         </div>
 
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-7 border-y border-border/70 py-6 sm:grid-cols-4">
           {statCards.map((card) => (
-            <Card key={card.label} size="sm">
-              <CardContent className="grid gap-1">
-                <span className="text-xs text-muted-foreground">
-                  {card.label}
-                </span>
-                <span className="font-heading text-2xl font-semibold tabular-nums">
-                  {card.value}
-                </span>
-              </CardContent>
-            </Card>
+            <div key={card.label}>
+              <dt className="label-mono">{card.label}</dt>
+              <dd className="mt-1.5 font-heading text-[2.1rem] leading-none tabular-nums">
+                {card.value}
+              </dd>
+            </div>
           ))}
-        </div>
+        </dl>
       </header>
 
       {isEmpty ? (
-        <p className="rounded-xl border border-dashed border-border/70 p-6 text-sm text-muted-foreground">
+        <p className="mt-10 text-sm text-muted-foreground">
           {t.publicProfile.empty}
         </p>
       ) : (
         <PlaceMap
           places={places}
           ariaLabel={t.publicProfile.mapLabel}
-          className="h-[48vh] min-h-[340px]"
+          fitToPlaces
+          className="mt-10 h-[48svh] min-h-[340px] border border-border/70"
         />
       )}
 
       {visits.length > 0 ? (
-        <section className="grid gap-3">
-          <h2 className="font-heading text-lg font-semibold tracking-tight">
-            {t.publicProfile.visitedTitle}
-          </h2>
+        <section className="mt-12 grid gap-4">
+          <h2 className="font-heading text-2xl">{t.publicProfile.visitedTitle}</h2>
 
-          <ol className="grid gap-3">
+          <ol className="grid">
             {visits.map((visit) => (
               <li
                 key={visit.id}
-                className="grid gap-2 rounded-xl border border-border/60 bg-card p-4"
+                className="grid gap-4 border-t border-border/70 py-6 md:grid-cols-[7rem_minmax(0,1fr)] md:gap-8"
               >
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <div className="grid gap-0.5">
-                    {visit.placeIsCatalog ? (
-                      <Link
-                        href={`/places/${visit.placeId}`}
-                        className="font-heading text-sm font-semibold leading-snug hover:underline"
-                      >
-                        {visit.placeName}
-                      </Link>
-                    ) : (
-                      <span className="font-heading text-sm font-semibold leading-snug">
-                        {visit.placeName}
-                      </span>
-                    )}
-                    <span className="text-xs text-muted-foreground">
-                      {t.categoryOne[visit.category]}
-                    </span>
-                  </div>
-
+                <div className="flex items-start gap-3 md:flex-col md:gap-2">
+                  <Seal
+                    category={visit.category}
+                    state="visited"
+                    size={44}
+                  />
                   <time
                     dateTime={visit.visitedOn}
-                    className="text-xs text-muted-foreground"
+                    className="label-mono pt-1 md:pt-0"
                   >
                     {formatDate(visit.visitedOn)}
                   </time>
                 </div>
 
-                <p className="whitespace-pre-line text-sm leading-relaxed">
-                  {visit.note ?? t.publicProfile.withoutNote}
-                </p>
+                <div className="grid gap-2">
+                  {visit.placeIsCatalog ? (
+                    <Link
+                      href={`/places/${visit.placeId}`}
+                      className="w-fit font-heading text-lg leading-snug hover:text-[var(--stamp)]"
+                    >
+                      {visit.placeName}
+                    </Link>
+                  ) : (
+                    <span className="font-heading text-lg leading-snug">
+                      {visit.placeName}
+                    </span>
+                  )}
 
-                {visit.photos.length > 0 ? (
-                  <ul className="flex flex-wrap gap-2">
-                    {visit.photos.map((photo) => (
-                      <li key={photo.id}>
-                        <Image
-                          src={`/media/${photo.storageKey}`}
-                          alt={t.publicProfile.photoAlt}
-                          width={photo.width}
-                          height={photo.height}
-                          sizes="240px"
-                          className="h-32 w-auto rounded-lg border border-border/60 object-cover"
-                        />
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
+                  <p className="whitespace-pre-line text-[15px] leading-relaxed text-foreground/90">
+                    {visit.note ?? t.publicProfile.withoutNote}
+                  </p>
+
+                  {visit.photos.length > 0 ? (
+                    <ul className="flex flex-wrap gap-2 pt-1">
+                      {visit.photos.map((photo) => (
+                        <li key={photo.id}>
+                          <Image
+                            src={`/media/${photo.storageKey}`}
+                            alt={t.publicProfile.photoAlt}
+                            width={photo.width}
+                            height={photo.height}
+                            sizes="240px"
+                            className="h-36 w-auto border border-border/60 object-cover"
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </div>
               </li>
             ))}
           </ol>
@@ -156,54 +163,39 @@ export default async function PublicProfilePage({
       ) : null}
 
       {wants.length > 0 ? (
-        <section className="grid gap-3">
-          <h2 className="font-heading text-lg font-semibold tracking-tight">
-            {t.publicProfile.wantsTitle}
-          </h2>
+        <section className="mt-12 grid gap-4">
+          <h2 className="font-heading text-2xl">{t.publicProfile.wantsTitle}</h2>
 
-          <ul className="grid gap-px overflow-hidden rounded-xl border border-border/60 bg-border/60 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
             {wants.map((place) => (
-              <li key={place.id} className="bg-background p-4">
-                <p className="font-heading text-sm font-semibold leading-snug">
-                  {place.nameRu ?? place.name}
-                </p>
-                <p className="mt-1 flex items-start gap-1 text-xs text-muted-foreground">
-                  {place.address ? (
-                    <>
-                      <MapPin aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-                      {place.address}
-                    </>
-                  ) : (
-                    t.categoryOne[place.category]
-                  )}
-                </p>
-              </li>
+              <PlaceCard
+                key={place.id}
+                place={place}
+                href={place.isOwn ? null : `/places/${place.id}`}
+              />
             ))}
           </ul>
         </section>
       ) : null}
 
       {ownPlaces.length > 0 ? (
-        <section className="grid gap-3">
-          <h2 className="font-heading text-lg font-semibold tracking-tight">
+        <section className="mt-12 grid gap-4">
+          <h2 className="font-heading text-2xl">
             {t.publicProfile.ownPlacesTitle}
           </h2>
 
-          <ul className="grid gap-2 text-sm">
+          <ul>
             {ownPlaces.map((place) => (
               <li
                 key={place.id}
-                className="flex flex-wrap items-baseline justify-between gap-2 rounded-lg border border-border/60 px-4 py-3"
+                className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-border/70 py-3"
               >
-                <span className="font-medium">{place.name}</span>
-                <span className="text-xs text-muted-foreground">
-                  {t.categoryOne[place.category]}
-                  {place.address ? ` · ${place.address}` : ""}
-                  {" · "}
-                  {t.publicProfile.visitCount.replace(
-                    "{count}",
-                    String(place.visitCount),
-                  )}
+                <span className="font-heading text-lg">{place.name}</span>
+                <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <MapPin aria-hidden className="size-3.5 shrink-0" />
+                  {[t.categoryOne[place.category], place.address]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </span>
               </li>
             ))}

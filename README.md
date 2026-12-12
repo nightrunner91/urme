@@ -12,6 +12,18 @@ Weeks 0-4 of `PLAN.md` are complete. The app has authentication, the curated cat
 
 The live deployment runs on Railway: Next.js, PostgreSQL, and the private `urme-media` bucket.
 
+## Design
+
+The interface is a city passport. Visited places get a rubber stamp with a date, the catalog is a stack of square photographs, and the map is printed on the same warm paper as the rest of the page. The palette is paper, ink and one stamp red; the type is Literata for place names, Golos Text for the interface and IBM Plex Mono for dates, coordinates and counters. Cards use hairline rules instead of boxes, and every photograph is edge-to-edge.
+
+The map theme is generated from the OpenFreeMap Liberty style: `npm run map:style` writes `public/map/urme-style.json`. It removes POIs, mutes buildings and parks, translates labels to Russian where OSM has `name:ru`, and leaves the catalog markers as the only colour on the map.
+
+![Urme catalog](docs/screenshots/home.png)
+
+| Place | Public atlas |
+| --- | --- |
+| ![Place page](docs/screenshots/place.png) | ![Public atlas](docs/screenshots/atlas.png) |
+
 ## Stack
 
 | Layer | Choice |
@@ -69,7 +81,7 @@ npm run dev
 
 Open <http://localhost:3002> and register at `/register`.
 
-`db:seed:catalog:local` skips the photo upload, so local cards show placeholders. On Railway the same seed runs with storage credentials and uploads the Commons photos into the bucket.
+`db:seed:catalog:local` skips the photo upload, so local cards show placeholders. To see the catalog with its Commons photographs and no object storage, run `npm run db:seed:catalog -- --local-photos` instead: it downloads the same licensed images into `public/catalog-photos/` (gitignored), and `/media` serves them from disk while `S3_*` is unset. On Railway the seed runs with storage credentials and uploads the files into the bucket.
 
 ### Environment variables
 
@@ -118,7 +130,7 @@ Playwright covers the guest catalog (filters, search, place card), registration 
 
 The test database comes from `.env.local`. To isolate a local run, create a separate database and pass `DATABASE_URL=... npm run test:e2e` after migrating and seeding it. CI uses a throwaway Postgres service.
 
-Lighthouse audits `/`, `/u/demo` and `/profile` three times each on desktop, signs the demo user in for the cabinet run, asserts all four categories at 90+ and LCP at 2500 ms or less. The latest local run: performance 99-100, accessibility 100, best practices 100, SEO 100, LCP under 0.85 s. Reports land in `.lighthouseci/`.
+Lighthouse audits `/`, `/u/demo` and `/profile` three times each on desktop, signs the demo user in for the cabinet run, asserts all four categories at 90+ and LCP at 2500 ms or less. The visual renovation kept every category at 90+ (performance 94-100 across the three pages on a local desktop run; the map is the heaviest element). Reports land in `.lighthouseci/`.
 
 ## Profiles and privacy
 
@@ -158,8 +170,10 @@ Errors are always sent, performance traces are sampled at 10% (`SENTRY_TRACES_SA
 | `npm run db:migrate` | Apply pending migrations |
 | `npm run db:seed:catalog` | Upsert the catalog and upload its photos to storage |
 | `npm run db:seed:catalog:local` | Same, without photos (local UI work) |
+| `npm run db:seed:catalog -- --local-photos` | Seed photos into `public/catalog-photos/` instead of storage |
 | `npm run db:seed:demo` | Create or reset the demo profile |
 | `npm run db:studio` | Drizzle Studio |
+| `npm run map:style` | Regenerate the paper map theme from the OpenFreeMap Liberty style |
 
 Schema changes go through migrations only: edit `src/db/schema.ts`, run `npm run db:generate`, commit the generated SQL, then `npm run db:migrate`. Railway runs the same command as a pre-deploy step.
 

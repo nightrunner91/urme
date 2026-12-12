@@ -22,7 +22,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "typegen": "next typegen",
     "predev": "node scripts/copy-maplibre-worker.mjs",
-    "prebuild": "node scripts/copy-maplibre-worker.mjs"
+    "prebuild": "node scripts/copy-maplibre-worker.mjs",
+    "map:style": "node scripts/build-map-style.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1189.0",

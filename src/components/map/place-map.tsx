@@ -25,10 +25,35 @@ type PlaceMapProps = {
   className?: string;
   id?: string;
   linkOwnPlaces?: boolean;
+  fitToPlaces?: boolean;
   ref?: Ref<PlaceMapHandle>;
 };
 
 const CHISINAU_CENTER: [number, number] = [28.8372, 47.0245];
+
+function fitPlaces(map: MapLibreMap, places: PlaceSummary[]) {
+  if (places.length === 0) return;
+
+  if (places.length === 1) {
+    map.easeTo({
+      center: [places[0].lng, places[0].lat],
+      zoom: 13.5,
+      duration: 0,
+    });
+    return;
+  }
+
+  const lngs = places.map((place) => place.lng);
+  const lats = places.map((place) => place.lat);
+
+  map.fitBounds(
+    [
+      [Math.min(...lngs), Math.min(...lats)],
+      [Math.max(...lngs), Math.max(...lats)],
+    ],
+    { padding: 64, maxZoom: 13.5, duration: 0 },
+  );
+}
 
 function sourceData(places: PlaceSummary[]) {
   return {
@@ -57,6 +82,7 @@ export function PlaceMap({
   className,
   id,
   linkOwnPlaces = false,
+  fitToPlaces = false,
   ref,
 }: PlaceMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -65,6 +91,7 @@ export function PlaceMap({
   const popupRef = useRef<Popup | null>(null);
   const placesRef = useRef(places);
   const linkOwnPlacesRef = useRef(linkOwnPlaces);
+  const fitToPlacesRef = useRef(fitToPlaces);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -74,6 +101,10 @@ export function PlaceMap({
   useEffect(() => {
     linkOwnPlacesRef.current = linkOwnPlaces;
   }, [linkOwnPlaces]);
+
+  useEffect(() => {
+    fitToPlacesRef.current = fitToPlaces;
+  }, [fitToPlaces]);
 
   const focus = useCallback((place: PlaceSummary) => {
     const map = mapRef.current;
@@ -94,7 +125,8 @@ export function PlaceMap({
 
     const linkToPlace = !place.isOwn || linkOwnPlacesRef.current;
     const title = document.createElement(linkToPlace ? "a" : "span");
-    title.className = "font-heading text-sm font-semibold leading-tight";
+    title.className =
+      "font-heading text-[15px] font-medium leading-tight tracking-[-0.01em]";
     title.textContent = place.nameRu ?? place.name;
 
     if (linkToPlace) {
@@ -104,7 +136,8 @@ export function PlaceMap({
     node.append(title);
 
     const meta = document.createElement("span");
-    meta.className = "text-xs text-muted-foreground";
+    meta.className =
+      "mt-1 font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground";
     meta.textContent = [t.categoryOne[place.category], place.address]
       .filter(Boolean)
       .join(" · ");
@@ -137,16 +170,24 @@ export function PlaceMap({
 
       instance = new maplibregl.Map({
         container,
-        style: "https://tiles.openfreemap.org/styles/liberty",
+        style: "/map/urme-style.json",
         center: CHISINAU_CENTER,
         zoom: 12.1,
         minZoom: 9,
         maxZoom: 17,
         scrollZoom: false,
+        dragRotate: false,
+        touchPitch: false,
         attributionControl: { compact: true },
       });
 
       const map = instance;
+
+      map.on("error", (event) => {
+        if (process.env.NODE_ENV !== "production") {
+          console.error("MapLibre error", event.error);
+        }
+      });
 
       map.addControl(
         new maplibregl.NavigationControl({ showCompass: false }),
@@ -155,6 +196,10 @@ export function PlaceMap({
 
       map.on("load", () => {
         mapRef.current = map;
+
+        if (process.env.NODE_ENV !== "production") {
+          (window as unknown as { __urmeMap?: MapLibreMap }).__urmeMap = map;
+        }
 
         map.addSource("places", {
           type: "geojson",
@@ -170,9 +215,9 @@ export function PlaceMap({
           source: "places",
           filter: ["has", "point_count"],
           paint: {
-            "circle-color": "#171717",
-            "circle-radius": ["step", ["get", "point_count"], 18, 10, 24, 30, 30],
-            "circle-stroke-color": "#ffffff",
+            "circle-color": "#191611",
+            "circle-radius": ["step", ["get", "point_count"], 17, 10, 22, 30, 28],
+            "circle-stroke-color": "#F2EDE3",
             "circle-stroke-width": 2,
           },
         });
@@ -188,7 +233,7 @@ export function PlaceMap({
             "text-size": 12,
           },
           paint: {
-            "text-color": "#ffffff",
+            "text-color": "#F2EDE3",
           },
         });
 
@@ -202,22 +247,34 @@ export function PlaceMap({
               "match",
               ["get", "status"],
               "visited",
-              "#171717",
+              "#A63D2C",
               "want",
-              "#ffffff",
-              "#a3a3a3",
+              "#F2EDE3",
+              "#7C7466",
             ],
-            "circle-radius": 6,
+            "circle-radius": [
+              "match",
+              ["get", "status"],
+              "none",
+              4.5,
+              6.5,
+            ],
             "circle-stroke-color": [
               "match",
               ["get", "status"],
               "visited",
-              "#171717",
+              "#F2EDE3",
               "want",
-              "#171717",
-              "#ffffff",
+              "#A63D2C",
+              "#F2EDE3",
             ],
-            "circle-stroke-width": 2,
+            "circle-stroke-width": [
+              "match",
+              ["get", "status"],
+              "none",
+              1.5,
+              2,
+            ],
           },
         });
 
@@ -256,6 +313,10 @@ export function PlaceMap({
           map.getCanvas().style.cursor = "";
         });
 
+        if (fitToPlacesRef.current) {
+          fitPlaces(map, placesRef.current);
+        }
+
         setReady(true);
       });
     };
@@ -282,22 +343,23 @@ export function PlaceMap({
 
     const source = map.getSource("places") as GeoJSONSource | undefined;
     source?.setData(sourceData(places));
+
+    if (fitToPlacesRef.current) {
+      fitPlaces(map, places);
+    }
   }, [places, ready]);
 
   return (
-    <div
-      id={id}
-      className="relative overflow-hidden rounded-xl border border-border/60"
-    >
+    <div id={id} className={cn("relative overflow-hidden", className)}>
       <div
         ref={containerRef}
         role="region"
-        className={cn("w-full bg-muted", className)}
+        className="h-full w-full bg-[#E6DFCF]"
         aria-label={ariaLabel}
       />
       {!ready ? (
-        <div className="pointer-events-none absolute inset-0 grid place-items-center bg-background/85 text-sm text-foreground">
-          {t.map.loading}
+        <div className="pointer-events-none absolute inset-0 grid place-items-center bg-background/90">
+          <span className="label-mono">{t.map.loading}</span>
         </div>
       ) : null}
     </div>

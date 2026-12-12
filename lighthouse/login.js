@@ -19,7 +19,7 @@ module.exports = async function login(browser, context) {
 
     await page.type("#email", process.env.DEMO_EMAIL ?? "demo@urme.md");
     await page.type("#password", process.env.DEMO_PASSWORD ?? "urme-demo-2026");
-    await page.click('button[form="login-form"]');
+    await page.click('button[type="submit"]');
     await page.waitForFunction(
       () => window.location.pathname === "/profile",
       { timeout: 15_000 },

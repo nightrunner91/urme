@@ -76,7 +76,7 @@ function sortProfilePlaces(list: ProfilePlace[]): ProfilePlace[] {
  * Unmarked catalog places stay out of the personal cabinet.
  */
 export async function listProfilePlaces(userId: string): Promise<ProfilePlace[]> {
-  const [placeRows, visitRows, wantRows] = await Promise.all([
+  const [placeRows, visitRows, wantRows, coverRows] = await Promise.all([
     db
       .select({
         id: places.id,
@@ -88,6 +88,7 @@ export async function listProfilePlaces(userId: string): Promise<ProfilePlace[]>
         lng: places.lng,
         address: places.address,
         ownerId: places.ownerId,
+        coverPhotoId: places.coverPhotoId,
       })
       .from(places)
       .where(or(isNull(places.ownerId), eq(places.ownerId, userId)))
@@ -101,7 +102,32 @@ export async function listProfilePlaces(userId: string): Promise<ProfilePlace[]>
       .select({ placeId: wants.placeId })
       .from(wants)
       .where(eq(wants.userId, userId)),
+    db
+      .select({
+        id: photos.id,
+        placeId: photos.placeId,
+        storageKey: photos.storageKey,
+      })
+      .from(photos)
+      .innerJoin(places, eq(photos.placeId, places.id))
+      .where(
+        and(
+          isNull(photos.userId),
+          or(isNull(places.ownerId), eq(places.ownerId, userId)),
+        ),
+      ),
   ]);
+
+  const covers = new Map<string, string>();
+  const photosById = new Map(coverRows.map((photo) => [photo.id, photo]));
+
+  for (const row of placeRows) {
+    const cover =
+      (row.coverPhotoId ? photosById.get(row.coverPhotoId) : undefined) ??
+      coverRows.find((photo) => photo.placeId === row.id);
+
+    if (cover) covers.set(row.id, cover.storageKey);
+  }
 
   const visitCounts = new Map<string, number>();
   const lastVisited = new Map<string, string>();
@@ -122,6 +148,7 @@ export async function listProfilePlaces(userId: string): Promise<ProfilePlace[]>
       return {
         ...place,
         isOwn,
+        coverKey: covers.get(place.id) ?? null,
         status: derivePlaceStatus({
           hasVisits: visitCounts.has(place.id),
           hasWant: wanted.has(place.id),

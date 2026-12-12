@@ -1,9 +1,9 @@
 import "server-only";
 
-import { and, eq, ilike, isNull, or } from "drizzle-orm";
+import { and, eq, ilike, inArray, isNull, or } from "drizzle-orm";
 
 import { db } from "@/db";
-import { places, visits, wants } from "@/db/schema";
+import { photos, places, visits, wants } from "@/db/schema";
 import { derivePlaceStatus } from "@/lib/places/status";
 import type { PlacesQuery } from "@/lib/places/query";
 import type { PlaceSummary } from "@/lib/places/types";
@@ -44,6 +44,7 @@ export async function listCatalogPlaces(
       lat: places.lat,
       lng: places.lng,
       address: places.address,
+      coverPhotoId: places.coverPhotoId,
     })
     .from(places)
     .where(and(...conditions))
@@ -51,6 +52,36 @@ export async function listCatalogPlaces(
 
   const visited = new Set<string>();
   const wanted = new Set<string>();
+  const covers = new Map<string, string>();
+
+  if (rows.length > 0) {
+    const photoRows = await db
+      .select({
+        id: photos.id,
+        placeId: photos.placeId,
+        storageKey: photos.storageKey,
+      })
+      .from(photos)
+      .where(
+        and(
+          inArray(
+            photos.placeId,
+            rows.map((row) => row.id),
+          ),
+          isNull(photos.userId),
+        ),
+      );
+
+    const byId = new Map(photoRows.map((photo) => [photo.id, photo]));
+
+    for (const row of rows) {
+      const cover =
+        (row.coverPhotoId ? byId.get(row.coverPhotoId) : undefined) ??
+        photoRows.find((photo) => photo.placeId === row.id);
+
+      if (cover) covers.set(row.id, cover.storageKey);
+    }
+  }
 
   if (userId) {
     const [visitRows, wantRows] = await Promise.all([
@@ -70,11 +101,19 @@ export async function listCatalogPlaces(
 
   return rows
     .map((row) => ({
-      ...row,
+      id: row.id,
+      slug: row.slug,
+      name: row.name,
+      nameRu: row.nameRu,
+      category: row.category,
+      lat: row.lat,
+      lng: row.lng,
+      address: row.address,
       status: derivePlaceStatus({
         hasVisits: visited.has(row.id),
         hasWant: wanted.has(row.id),
       }),
+      coverKey: covers.get(row.id) ?? null,
     }))
     .filter((row) => !query.status || row.status === query.status)
     .filter((row) => {

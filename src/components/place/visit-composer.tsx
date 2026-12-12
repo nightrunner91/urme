@@ -134,14 +134,13 @@ export function VisitComposer({
   return (
     <form
       ref={formRef}
+      id="visit"
       onSubmit={onSubmit}
-      className="grid gap-3 rounded-xl border border-border/60 bg-card p-4"
+      className="grid gap-5 border-t border-border/70 pt-6"
     >
-      <div className="grid gap-1">
-        <h3 className="font-heading text-base font-semibold tracking-tight">
-          {t.visits.formTitle}
-        </h3>
-        <p className="text-xs text-muted-foreground">{t.visits.formHint}</p>
+      <div className="grid gap-1.5">
+        <h2 className="font-heading text-xl">{t.visits.formTitle}</h2>
+        <p className="text-sm text-muted-foreground">{t.visits.formHint}</p>
       </div>
 
       <div className="grid gap-2 sm:max-w-xs">
@@ -168,7 +167,7 @@ export function VisitComposer({
           onChange={(event) => setNote(event.target.value)}
           placeholder={t.visits.notePlaceholder}
           disabled={saving}
-          className="w-full rounded-lg border border-input bg-transparent px-3 py-2 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
+          className="w-full rounded-[2px] border border-input bg-[#fbf7ee] px-3 py-2.5 text-[15px] outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-[var(--stamp)] focus-visible:ring-2 focus-visible:ring-ring/20 disabled:opacity-50"
         />
       </div>
 
@@ -177,7 +176,7 @@ export function VisitComposer({
           <Label htmlFor="visit-photos">{t.visits.photosLabel}</Label>
           <label
             htmlFor="visit-photos"
-            className="flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-border/70 px-3 py-2 text-sm text-muted-foreground hover:border-border hover:text-foreground"
+            className="flex min-h-11 cursor-pointer items-center gap-2 border border-dashed border-border px-3 py-2 text-sm text-muted-foreground transition-colors hover:border-[var(--stamp)] hover:text-foreground"
           >
             <ImagePlus aria-hidden className="size-4" />
             {files.length > 0

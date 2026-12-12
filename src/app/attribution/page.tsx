@@ -28,74 +28,91 @@ export default async function AttributionPage() {
     .orderBy(places.name);
 
   return (
-    <article className="mx-auto grid w-full max-w-3xl gap-8 px-4 py-10">
-      <header className="grid gap-2">
-        <h1 className="font-heading text-3xl font-semibold tracking-tight">
-          {t.attribution.title}
-        </h1>
-        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          {t.attribution.intro}
-        </p>
+    <article className="mx-auto w-full max-w-[1180px] px-5 py-12 lg:px-8 lg:py-16">
+      <header className="grid gap-8 border-b border-border/70 pb-10 md:grid-cols-[16rem_minmax(0,1fr)] md:gap-12">
+        <p className="label-mono pt-2">{t.attribution.colophon}</p>
+
+        <div className="grid max-w-2xl gap-4">
+          <h1 className="font-heading text-[clamp(2rem,4vw,3rem)] leading-[1.03] tracking-[-0.03em]">
+            {t.attribution.title}
+          </h1>
+          <p className="text-[15px] leading-relaxed text-muted-foreground">
+            {t.attribution.intro}
+          </p>
+        </div>
       </header>
 
-      <section className="grid gap-3">
-        <h2 className="font-heading text-lg font-semibold">
-          {t.attribution.catalogTitle}
-        </h2>
+      <div className="grid gap-12 py-10 md:grid-cols-[16rem_minmax(0,1fr)] md:gap-12">
+        <aside className="grid content-start gap-5">
+          <h2 className="label-mono">{t.attribution.sourcesTitle}</h2>
+          <div className="grid gap-3 text-sm leading-relaxed text-muted-foreground">
+            <p>{t.attribution.wikidataText}</p>
+            <p>{t.attribution.osmText}</p>
+            <p>{t.attribution.commonsText}</p>
+            <p>{t.attribution.ownText}</p>
+          </div>
 
-        {rows.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            {t.attribution.noPhotos}
-          </p>
-        ) : (
-          <ul className="grid gap-px overflow-hidden rounded-xl border border-border/60 bg-border/60">
-            {rows.map((row) => (
-              <li key={row.id} className="bg-background p-4 text-sm">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <Link
-                    href={`/places/${row.placeId}`}
-                    className="font-medium hover:underline"
-                  >
-                    {row.placeName ?? "—"}
-                  </Link>
-                  <span className="text-xs text-muted-foreground">
-                    {t.attribution.photoLicense}: {row.license ?? "—"}
+          <div className="mt-4 border-t border-border/70 pt-4">
+            <h2 className="label-mono">{t.attribution.userPhotosTitle}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              {t.attribution.userPhotosText}
+            </p>
+          </div>
+        </aside>
+
+        <section className="grid content-start gap-4">
+          <h2 className="font-heading text-xl">{t.attribution.catalogTitle}</h2>
+
+          {rows.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              {t.attribution.noPhotos}
+            </p>
+          ) : (
+            <ol>
+              {rows.map((row, index) => (
+                <li
+                  key={row.id}
+                  className="grid gap-2 border-t border-border/70 py-4 text-sm sm:grid-cols-[2.5rem_minmax(0,1fr)_auto] sm:items-baseline sm:gap-4"
+                >
+                  <span className="font-mono text-[10px] tracking-[0.08em] text-muted-foreground">
+                    {String(index + 1).padStart(2, "0")}
                   </span>
-                </div>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {row.attribution}
-                </p>
-                {row.sourceUrl ? (
-                  <a
-                    href={row.sourceUrl}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="mt-1 inline-block text-xs underline underline-offset-2 hover:text-foreground"
-                  >
-                    {t.common.fileLink}
-                  </a>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
 
-      <section className="grid gap-3 text-sm text-muted-foreground">
-        <p>{t.attribution.wikidataText}</p>
-        <p>{t.attribution.osmText}</p>
-        <p>{t.attribution.commonsText}</p>
-        <p>{t.attribution.ownText}</p>
-      </section>
+                  <div className="grid gap-1">
+                    <Link
+                      href={`/places/${row.placeId}`}
+                      className="font-heading text-base hover:text-[var(--stamp)]"
+                    >
+                      {row.placeName ?? "—"}
+                    </Link>
+                    <span className="text-xs leading-relaxed text-muted-foreground">
+                      {row.attribution}
+                    </span>
+                    {row.sourceUrl ? (
+                      <a
+                        href={row.sourceUrl}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        className="hairline-link w-fit text-xs"
+                      >
+                        {t.common.fileLink}
+                      </a>
+                    ) : null}
+                  </div>
 
-      <section className="grid gap-3">
-        <h2 className="font-heading text-lg font-semibold">
-          {t.attribution.userPhotosTitle}
-        </h2>
-        <p className="text-sm leading-relaxed text-muted-foreground">
-          {t.attribution.userPhotosText}
-        </p>
-      </section>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground sm:text-right">
+                    {row.license ?? "—"}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )}
+
+          <p className="label-mono border-t border-border/70 pt-4">
+            {t.attribution.photoAuthor} · {t.attribution.photoLicense}
+          </p>
+        </section>
+      </div>
     </article>
   );
 }

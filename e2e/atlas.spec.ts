@@ -36,7 +36,7 @@ test.describe("personal atlas", () => {
     await expect(
       page.getByRole("paragraph").filter({ hasText: note }).first(),
     ).toBeVisible();
-    await expect(page.getByText("Был", { exact: true })).toBeVisible();
+    await expect(page.getByText("Был", { exact: true }).last()).toBeVisible();
 
     await page.goto("/profile");
     await expect(

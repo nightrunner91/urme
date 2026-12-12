@@ -48,3 +48,8 @@ next-env.d.ts
 
 # Generated from node_modules by scripts/copy-maplibre-worker.mjs
 /public/maplibre-gl-worker.mjs
+
+# Local catalog photos fetched by db:seed:catalog --local-photos
+/public/catalog-photos
+
+.taste-skill

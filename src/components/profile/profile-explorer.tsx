@@ -2,16 +2,17 @@
 
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 
+import { PlaceCard } from "@/components/place/place-card";
 import { PlaceMap, type PlaceMapHandle } from "@/components/map/place-map";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { CATEGORY_ICONS } from "@/lib/places/category-visuals";
 import { t } from "@/lib/i18n";
 import { formatDate } from "@/lib/format/date";
 import {
   PLACE_CATEGORIES,
-  PLACE_STATUSES,
   type PlaceCategory,
 } from "@/lib/places/categories";
 import type { ProfilePlace } from "@/lib/places/profile-query";
@@ -48,79 +49,101 @@ export function ProfileExplorer({ places }: { places: ProfilePlace[] }) {
   };
 
   const filtersActive = query !== "" || category !== "all" || status !== "all";
+  const statusOptions = ["all", "visited", "want"] as const;
+
+  if (places.length === 0) {
+    return (
+      <div className="grid justify-items-start gap-4 border border-border/70 bg-card p-8">
+        <p className="max-w-md text-sm text-muted-foreground">
+          {t.profile.placesEmpty}
+        </p>
+        <Button asChild size="sm">
+          <Link href="/">{t.common.backToMap}</Link>
+        </Button>
+      </div>
+    );
+  }
 
   return (
-    <div className="grid gap-4">
-      <div className="grid gap-3 rounded-xl border border-border/60 bg-card p-3 md:p-4">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center">
-          <div className="relative flex-1">
-            <Search
-              aria-hidden
-              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-            />
-            <Input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={t.map.searchPlaceholder}
-              aria-label={t.map.searchLabel}
-              className="h-10 pl-9"
-            />
-            {query ? (
-              <button
-                type="button"
-                onClick={() => setQuery("")}
-                aria-label={t.map.reset}
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground hover:text-foreground"
-              >
-                <X aria-hidden className="size-4" />
-              </button>
-            ) : null}
-          </div>
+    <div className="grid gap-5">
+      <div className="relative">
+        <Search
+          aria-hidden
+          className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+        />
+        <Input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder={t.map.searchPlaceholder}
+          aria-label={t.map.searchLabel}
+          className="h-12 pl-10 pr-11"
+        />
+        {query ? (
+          <button
+            type="button"
+            onClick={() => setQuery("")}
+            aria-label={t.map.reset}
+            className="absolute right-1 top-1/2 grid size-10 -translate-y-1/2 place-items-center text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <X aria-hidden className="size-4" />
+          </button>
+        ) : null}
+      </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
-            {t.map.categoryLabel}
-            {(["all", ...PLACE_CATEGORIES] as const).map((value) => (
-              <Button
+      <div className="-mx-5 overflow-x-auto px-5 [scrollbar-width:none] lg:mx-0 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
+        <div className="flex w-max items-center gap-1.5 lg:w-auto lg:flex-wrap">
+          <Chip active={category === "all"} onClick={() => setCategory("all")}>
+            {t.map.all}
+          </Chip>
+          {PLACE_CATEGORIES.map((value) => {
+            const Icon = CATEGORY_ICONS[value];
+
+            return (
+              <Chip
                 key={value}
-                type="button"
-                size="sm"
-                variant={category === value ? "default" : "outline"}
+                active={category === value}
                 onClick={() => setCategory(value)}
               >
-                {value === "all" ? t.map.all : t.categories[value]}
-              </Button>
-            ))}
-          </div>
+                <Icon aria-hidden className="size-3.5" strokeWidth={1.6} />
+                {t.categories[value]}
+              </Chip>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border/70 pb-3">
+        <div className="flex items-center gap-1">
+          <span className="label-mono mr-2">{t.map.statusLabel}</span>
+          {statusOptions.map((value) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => setStatus(value)}
+              aria-pressed={status === value}
+              className={cn(
+                "inline-flex min-h-9 items-center px-2 text-sm transition-colors",
+                status === value
+                  ? "text-[var(--stamp)] underline decoration-1 underline-offset-4"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {value === "all" ? t.map.all : t.status[value]}
+            </button>
+          ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span>{t.map.statusLabel}</span>
-            {(["all", ...PLACE_STATUSES] as const).map((value) => (
-              <Button
-                key={value}
-                type="button"
-                size="sm"
-                variant={status === value ? "secondary" : "ghost"}
-                onClick={() => setStatus(value)}
-                className="h-7 px-2 text-xs"
-              >
-                {value === "all" ? t.map.all : t.status[value]}
-              </Button>
-            ))}
-          </div>
-
-          <span className="ml-auto tabular-nums">
+        <div className="ml-auto flex items-center gap-3">
+          <span className="label-mono tabular-nums">
             {t.map.found.replace("{count}", String(filtered.length))}
           </span>
-
           {filtersActive ? (
             <Button
               type="button"
               size="sm"
-              variant="ghost"
+              variant="link"
               onClick={resetFilters}
-              className="h-7 px-2 text-xs"
+              className="h-9 px-0 text-xs"
             >
               {t.map.reset}
             </Button>
@@ -134,86 +157,78 @@ export function ProfileExplorer({ places }: { places: ProfilePlace[] }) {
         places={filtered}
         ariaLabel={t.profile.mapLabel}
         linkOwnPlaces
-        className="h-[46vh] min-h-[320px]"
+        fitToPlaces
+        className="h-[42svh] min-h-[300px] border border-border/70"
       />
 
       {places.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border/70 p-6 text-center text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           {t.profile.placesEmpty}
-        </div>
+        </p>
       ) : null}
 
       {places.length > 0 && filtered.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border/70 p-6 text-center text-sm text-muted-foreground">
-          {t.map.empty}
+        <div className="grid justify-items-start gap-3 border border-border/70 bg-card p-6">
+          <p className="text-sm text-muted-foreground">{t.map.empty}</p>
+          {filtersActive ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={resetFilters}
+            >
+              {t.map.reset}
+            </Button>
+          ) : null}
         </div>
       ) : null}
 
-      <ul
-        className={cn(
-          "grid gap-px overflow-hidden rounded-xl border border-border/60 bg-border/60 sm:grid-cols-2 lg:grid-cols-3",
-        )}
-      >
-        {filtered.map((place) => (
-          <li key={place.id} className="bg-background">
-            <div className="flex h-full flex-col gap-2 p-4">
-              <div className="flex items-start justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    document.getElementById("profile-map")?.scrollIntoView({
-                      behavior: "smooth",
-                      block: "center",
-                    });
-                    mapRef.current?.focus(place);
-                  }}
-                  className="text-left font-heading text-sm font-semibold leading-snug hover:underline"
-                >
-                  {place.nameRu ?? place.name}
-                </button>
-                {place.isOwn ? (
-                  <span className="shrink-0 rounded-full border border-border/70 px-2 py-0.5 text-[11px] text-muted-foreground">
-                    {t.profile.ownBadge}
-                  </span>
-                ) : place.status !== "none" ? (
-                  <span className="shrink-0 rounded-full border border-border/70 px-2 py-0.5 text-[11px] text-muted-foreground">
-                    {t.status[place.status]}
-                  </span>
-                ) : null}
-              </div>
+      {filtered.length > 0 ? (
+        <ul className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((place) => {
+            const note = place.isOwn
+              ? t.profile.ownBadge
+              : place.lastVisitedOn
+                ? `${t.profile.visitsCount.replace("{count}", String(place.visitCount))} · ${formatDate(place.lastVisitedOn)}`
+                : null;
 
-              <p className="text-xs text-muted-foreground">
-                {[t.categoryOne[place.category], place.address]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </p>
-
-              <p className="text-xs text-muted-foreground">
-                {t.profile.visitsCount.replace(
-                  "{count}",
-                  String(place.visitCount),
-                )}
-                {place.lastVisitedOn
-                  ? ` · ${t.profile.lastVisit.replace(
-                      "{date}",
-                      formatDate(place.lastVisitedOn),
-                    )}`
-                  : ""}
-              </p>
-
-              <div className="mt-auto flex items-center justify-end pt-1">
-                <Link
-                  href={`/places/${place.id}`}
-                  className="inline-flex items-center gap-1 text-xs font-medium hover:underline"
-                >
-                  {t.map.open}
-                  <ArrowUpRight aria-hidden className="size-3.5" />
-                </Link>
-              </div>
-            </div>
-          </li>
-        ))}
-      </ul>
+            return (
+              <PlaceCard
+                key={place.id}
+                place={place}
+                note={note}
+                onShowOnMap={() => mapRef.current?.focus(place)}
+              />
+            );
+          })}
+        </ul>
+      ) : null}
     </div>
+  );
+}
+
+function Chip({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={cn(
+        "inline-flex h-11 shrink-0 items-center gap-1.5 border px-3 text-sm transition-colors lg:h-9",
+        active
+          ? "border-ink bg-ink text-primary-foreground"
+          : "border-border/80 bg-transparent text-muted-foreground hover:border-ink/40 hover:text-foreground",
+      )}
+    >
+      {children}
+    </button>
   );
 }
