@@ -84,6 +84,8 @@ Open <http://localhost:3002> and register at `/register`.
 | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | production | Bucket credentials |
 | `S3_FORCE_PATH_STYLE` | local only | `true` for path-style S3 emulators; Railway needs the default virtual-host style |
 | `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN` | no | Enables error reporting; without a DSN Sentry stays disabled |
+| `SENTRY_ENVIRONMENT`, `NEXT_PUBLIC_SENTRY_ENVIRONMENT` | no | Environment tag on events; defaults to `NODE_ENV` |
+| `SENTRY_TRACES_SAMPLE_RATE`, `NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE` | no | Performance trace sampling, `0.1` by default |
 | `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | no | Build-time source map upload |
 
 Generate a secret with `openssl rand -base64 32`.
@@ -136,7 +138,9 @@ Railway Buckets are private and browser uploads need CORS. In the bucket's Setti
 
 Sentry is initialized in `src/instrumentation.ts` (Node and edge runtimes), `src/instrumentation-client.ts` (browser) and the two error boundaries. Server request errors go through `onRequestError`; route navigation is traced from the App Router hook. Without a DSN the SDK stays disabled, so local runs and CI need no account.
 
-Set `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` on Railway to turn it on. Source map upload only happens when the auth token is present; otherwise the build skips it.
+Production reporting is on: project `urme` in the `nightrunner91` organization (EU region). The DSN lives only in the Railway `web` service variables (`SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_ENVIRONMENT=production`). Delivery was verified with a temporary server route and a browser-thrown error; both events arrived.
+
+Errors are always sent, performance traces are sampled at 10% (`SENTRY_TRACES_SAMPLE_RATE`). Source maps are not uploaded yet: without `SENTRY_AUTH_TOKEN` the build skips the upload, so stack traces show minified frames. Adding `SENTRY_ORG=nightrunner91`, `SENTRY_PROJECT=urme` and a token with the `project:releases` scope turns readable traces on.
 
 ## Scripts
 

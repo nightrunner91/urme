@@ -282,7 +282,7 @@ API:
 3. Сброс пароля: почтового сервиса нет, решается вручную через SQL. Добавить Resend, если появится жалоба.
 4. ~~R2-бакет и ключи~~ — решено: Railway Bucket `urme-media` (S3-совместимый, регион ams) в проекте `urme`; сервис получает `S3_*` через variable references. R2 не используем.
 5. Каталог: первая версия из 27 мест лежит в `content/catalog/`. Состав можно менять — сид идемпотентен по `slug`, достаточно добавить или удалить JSON-файл.
-6. Sentry: SDK подключён, но без `SENTRY_DSN` и `NEXT_PUBLIC_SENTRY_DSN` остаётся выключенным. Нужен проект и DSN в аккаунте владельца, плюс `SENTRY_ORG`, `SENTRY_PROJECT` и `SENTRY_AUTH_TOKEN` на Railway для source maps.
+6. Sentry: проект `urme` в организации `nightrunner91` (регион EU) создан, DSN и `SENTRY_ENVIRONMENT=production` лежат в переменных Railway, серверные и браузерные события доходят. Остались source maps: нужен `SENTRY_AUTH_TOKEN` со scope `project:releases`, `SENTRY_ORG` и `SENTRY_PROJECT` уже заданы.
 7. Lighthouse проверяет desktop-профиль; мобильный прогон в CI не включён, чтобы не платить временем сборки. Если понадобится, добавить mobile-конфиг отдельным job.
 
 ---
@@ -317,6 +317,8 @@ API:
 ---
 
 ## 16. Журнал решений
+
+**2026-12-12, Sentry.** Подключён MCP-сервер Sentry, создан проект `urme` в организации `nightrunner91` (регион EU). В переменные сервиса `web` на Railway добавлены `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_ENVIRONMENT=production`, `NEXT_PUBLIC_SENTRY_ENVIRONMENT=production`, `SENTRY_ORG`, `SENTRY_PROJECT` и ставки трейсов `0.1`. Доставка проверена на проде: временный маршрут `/api/sentry-test` дал событие `URME-1`, ошибка из браузера — `URME-2`; маршрут удалён. Source maps пока не загружаются: нет `SENTRY_AUTH_TOKEN`.
 
 **2026-12-12, неделя 4.** Полировка и контур качества. Playwright гоняет семь сценариев: гостевой каталог с фильтрами и поиском, карточка места, регистрация, «хочу» и визит, статистика, тумблер приватности, публичный профиль в отдельном контексте, владение своим местом, 404 и контракт API без сессии. CI разделён на четыре job: quality, migrations, e2e и lighthouse; e2e и lighthouse поднимают одноразовый Postgres, применяют миграции, сеют каталог и демо-профиль. Lighthouse CI проверяет `/`, `/u/demo` и `/profile` на desktop, логинится под демо-пользователем через `lighthouse/login.js`, требует 90+ по четырём категориям и LCP ≤ 2500 мс. Локальный прогон: performance 91–100, accessibility 100, best practices 100, SEO 100, LCP < 1.3 с. Sentry подключён через `instrumentation.ts`, `instrumentation-client.ts`, `instrumentation`-конфиги рантаймов и `global-error`/`error`; без DSN SDK выключен, поэтому CI не требует аккаунта. Демо-данные создаёт `npm run db:seed:demo`: публичный профиль `demo` с визитами, «хочу» и своим местом; пароль публичный, на Railway скрипт отказывается работать без `ALLOW_DEMO_SEED=true`. Полировка: skip-link, `not-found`, error boundaries, `aria-label` и контраст у карты, security headers, `metadataBase` и Open Graph, `poweredByHeader: false`. Схема БД не менялась. README переписан под архитектуру, демо-данные, тесты и мониторинг. Задеплоено на Railway деплоем `ee4f2bcf-a62c-4c1f-9647-eb5cdf13848e`; прод проверен: каталог отдаёт 27 мест, `/profile` редиректит на `/login`, API без сессии отвечает 401, security headers на месте. Sentry остаётся выключенным, пока в переменные Railway не добавлены DSN и ключи проекта.
 
